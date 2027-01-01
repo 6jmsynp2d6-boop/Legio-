@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#171d16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>LEGIO V9 — Héritage impérial</title>
+<style>
+:root{--bg:#171d16;--panel:#252d21;--gold:#c8a665;--cream:#f1e4c4;--muted:#b9b08f}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--cream);font-family:system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);touch-action:pan-y}
+.app{width:min(100%,760px);margin:auto;padding:10px 12px 18px;display:grid;gap:9px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(145deg,#293123,#20271e);border:1.5px solid var(--gold);border-radius:16px;padding:12px 14px;box-shadow:0 5px 16px #0005}
+.brand{font-size:clamp(23px,6vw,34px);font-weight:950;letter-spacing:4px;color:#e5c27c}.sub{font-size:11px;letter-spacing:.7px;color:var(--muted)}
+.stats{font-weight:800;font-size:clamp(14px,3.8vw,18px);margin-top:4px;white-space:nowrap}.right{text-align:right;min-width:110px}.level{font-weight:900;font-size:18px}.xpbar{height:8px;background:#46513d;border-radius:20px;overflow:hidden;margin:5px 0}.xpbar span{display:block;height:100%;background:#dfbd72;width:0}.meta{font-size:12px;color:var(--muted)}
+canvas{display:block;width:100%;height:auto;aspect-ratio: .82;background:#506344;border:2px solid #9a895a;border-radius:16px;touch-action:none;box-shadow:inset 0 0 30px #182018}
+.panel{background:linear-gradient(145deg,#252d21,#20271e);border:1.5px solid var(--gold);border-radius:15px;padding:10px}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+button{border:1.5px solid #b89a5c;background:#35402e;color:#f1dfb1;border-radius:12px;padding:10px 6px;font-weight:850;font-size:clamp(12px,3.4vw,15px);min-height:53px;box-shadow:0 3px 0 #161c15;touch-action:manipulation}
+button:active{transform:translateY(2px);filter:brightness(1.2);box-shadow:none}button small{font-size:11px;color:#d0c19a;font-weight:650}
+.controls{display:grid;grid-template-columns:1fr 116px;align-items:center;gap:8px}.message{font-size:13px;color:var(--muted);min-height:34px}.btnrow{display:flex;gap:6px;flex-wrap:wrap}.btnrow button{min-height:40px;padding:7px 10px}
+.joy{width:108px;height:108px;border:2px solid #b99c62;border-radius:50%;background:#37412f;position:fixed;right:18px;bottom:112px;z-index:30;touch-action:none;justify-self:end;box-shadow:0 5px 18px #0008}.knob{position:absolute;width:40px;height:40px;left:32px;top:32px;border-radius:50%;background:#d6bd7c;border:2px solid #f5e6b9;box-shadow:0 2px 6px #0008;pointer-events:none}
+.sectionTitle{font-size:12px;letter-spacing:1px;color:#d6bd83;font-weight:900;margin:0 0 7px}.upgradeGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.upgradeGrid button{text-align:left;min-height:54px}.upgradeGrid button span{display:block;font-size:10px;color:#c5b88f;margin-top:2px}
+.rewardCard{display:grid;grid-template-columns:42px 1fr;gap:9px;align-items:center;text-align:left;min-height:76px;padding:10px;background:linear-gradient(145deg,#39452f,#273124);border:1.5px solid #d0b16c}.rewardCard .em{font-size:27px;text-align:center}.rewardCard b{display:block;font-size:14px}.rewardCard small{display:block;color:#d4c69f;font-size:11px;margin-top:3px;font-weight:600}
+.footer{font-size:11px;color:#aaa486;text-align:center;padding:2px 0}
+.overlay{position:fixed;inset:0;background:#10150fd9;display:none;align-items:center;justify-content:center;padding:22px;z-index:5}.dialog{width:min(100%,420px);background:#252d21;border:2px solid var(--gold);border-radius:18px;padding:18px;text-align:center;box-shadow:0 12px 50px #000a}.dialog h2{color:#e5c27c;margin:0 0 8px}.dialog p{color:#d0c6a9}.dialog button{width:100%;margin-top:8px}
+@media(min-width:650px){.app{padding:18px}.actions button{min-height:64px}.controls{grid-template-columns:1fr 125px}.joy{position:relative;right:auto;bottom:auto;z-index:1;box-shadow:none}}
+</style></head>
+<body><main class="app">
+<header>
+ <div><div class="brand">LEGIO</div><div class="sub">VUE INCLINÉE · MONDE OUVERT · SURVIE & CONQUÊTE</div><div class="stats" id="stats">❤️ 100　🛡️ 5　🪙 0</div></div>
+ <div class="right"><div class="level" id="level">NIVEAU 1</div><div class="xpbar"><span id="xpbar"></span></div><div class="meta" id="xp">0 / 40 XP</div><div class="meta" id="wave">VAGUE 1 · 0/12</div></div>
+</header>
+<canvas id="field" width="600" height="730" aria-label="Champ de bataille LEGIO"></canvas>
+<section class="actions">
+ <button id="recruit">＋ INFANTERIE<br><small>15 🪙</small></button>
+ <button id="archer">🏹 ARCHER<br><small>25 🪙</small></button>
+ <button id="cavalry">♞ CAVALERIE<br><small>40 🪙</small></button>
+</section>
+<section class="panel">
+ <div class="sectionTitle">AMÉLIORATIONS · FORGE ET CAMP</div>
+ <div class="upgradeGrid">
+  <button id="upAttack">⚔️ Dégâts <span id="attackCost">Coût : 30 🪙</span></button>
+  <button id="upArmor">🛡️ Armure <span id="armorCost">Coût : 30 🪙</span></button>
+  <button id="upEconomy">🪙 Butin <span id="economyCost">Coût : 35 🪙</span></button>
+  <button id="upCapacity">👥 Effectif max <span id="capacityCost">Coût : 40 🪙</span></button>
+ </div>
+</section>
+<section class="panel controls">
+ <div><div class="sectionTitle">COMMANDANT · <span id="formationName">CERCLE</span></div><div class="message">Vue inclinée : explore librement, la caméra suit le commandant.</div><div class="message" id="message">Approche un fort pour le capturer. Élimine les ennemis proches !</div>
+  <div class="btnrow"><button id="formation">▦ Formation</button><button id="pause">Ⅱ Pause</button><button id="reset">↻ Repartir</button></div>
+ </div>
+ <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
+</section>
+<div class="footer">LEGIO V9 · Reliques · Raretés · Synergies · Conquête</div>
+</main>
+<div class="overlay" id="cardChoice" style="z-index:8"><div class="dialog"><h2>CHOISIS TON DESTIN</h2><p>Trois cartes. Une seule décision. Les reliques rares peuvent changer ta campagne.</p><div id="cardOptions" style="display:grid;gap:9px"></div></div></div>
+<div class="overlay" id="gameover"><div class="dialog"><h2>LA LÉGION EST TOMBÉE</h2><p id="result"></p><button id="continue">Recommencer la campagne</button></div></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d');
+const W=1800,H=2190,VIEW_W=600,VIEW_H=730,SAVE='legio-v8-save';
+let hero,units,enemies,pickups,particles,projectiles,gold,xp,level,wave,kills,spawnTimer,paused,dead,frame,formation=0,upgrades,joy={x:0,y:0},waveKills=0,bossSpawned=false,lastSave=0;
+const outposts=[
+ {x:330,y:420,name:'TOUR DU NORD',owner:'enemy',progress:0},
+ {x:1450,y:760,name:'VILLAGE DU GUÉ',owner:'neutral',progress:0},
+ {x:420,y:1780,name:'FORT DU SUD',owner:'enemy',progress:0}
+];
+let incomeClock=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
+const costs=()=>({attack:30+upgrades.attack*22,armor:30+upgrades.armor*22,economy:35+upgrades.economy*25,capacity:40+upgrades.capacity*25});
+function say(t){$('message').textContent=t}
+function defaults(){outposts.forEach(o=>{o.owner=o.name==='VILLAGE DU GUÉ'?'neutral':'enemy';o.progress=0});incomeClock=0;particles=[];projectiles=[];hero={x:900,y:1095,anim:0,hp:120,maxHp:120,cd:0,hit:0};units=[];enemies=[];pickups=[];gold=0;xp=0;level=1;wave=1;kills=0;spawnTimer=50;paused=false;dead=false;frame=0;formation=0;waveKills=0;bossSpawned=false;upgrades={attack:0,armor:0,economy:0,capacity:0};for(let i=0;i<6;i++)units.push(makeUnit('infantry',900+Math.cos(i)*48,1095+Math.sin(i)*48));say('La légion est prête. Survis et conquiers !');ui()}
+function makeUnit(type,x,y){return {type,x,y,anim:rand(0,10),moving:false,attacking:false,hp:type==='cavalry'?100:type==='archer'?55:75,maxHp:type==='cavalry'?100:type==='archer'?55:75,cd:rand(0,20),attack:0,anim:rand(0,6),hit:0}}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify({gold,xp,level,wave,kills,heroHp:hero.hp,heroMax:hero.maxHp,heroX:hero.x,heroY:hero.y,units:units.map(u=>({type:u.type,hp:u.hp,maxHp:u.maxHp})),upgrades,formation,outposts:outposts.map(o=>o.owner)}))}catch(e){}}
+function load(){try{let s=JSON.parse(localStorage.getItem(SAVE));if(!s)return;gold=s.gold||0;xp=s.xp||0;level=s.level||1;wave=s.wave||1;kills=s.kills||0;hero.hp=s.heroHp||120;hero.maxHp=s.heroMax||120;hero.x=s.heroX||900;hero.y=s.heroY||1095;upgrades=Object.assign(upgrades,s.upgrades||{});formation=s.formation||0;if(s.outposts)s.outposts.forEach((o,i)=>{if(outposts[i])outposts[i].owner=o});units=(s.units||[]).map((u,i)=>{let n=makeUnit(u.type||'infantry',hero.x+Math.cos(i)*50,hero.y+Math.sin(i)*50);n.hp=u.hp;n.maxHp=u.maxHp;return n});if(!units.length)for(let i=0;i<6;i++)units.push(makeUnit('infantry',hero.x+Math.cos(i)*48,hero.y+Math.sin(i)*48));}catch(e){}}
+function ui(){let alive=units.length;$('stats').textContent=`❤️ ${Math.ceil(hero.hp)}　🛡️ ${alive}　🪙 ${gold}`;$('level').textContent='NIVEAU '+level;$('xp').textContent=`${xp} / ${level*40} XP`;$('xpbar').style.width=(xp/(level*40)*100)+'%';$('wave').textContent=`VAGUE ${wave} · ${waveKills}/${waveTarget()}`;$('formationName').textContent=['CERCLE','LIGNE','COLONNE'][formation];let c=costs();$('attackCost').textContent=`Niv. ${upgrades.attack} · ${c.attack} 🪙`;$('armorCost').textContent=`Niv. ${upgrades.armor} · ${c.armor} 🪙`;$('economyCost').textContent=`Niv. ${upgrades.economy} · ${c.economy} 🪙`;$('capacityCost').textContent=`Niv. ${upgrades.capacity} · ${c.capacity} 🪙`;$('recruit').innerHTML=`＋ INFANTERIE<br><small>${15+units.length*2} 🪙</small>`;$('archer').innerHTML=`🏹 ARCHER<br><small>${25+units.length*2} 🪙</small>`;$('cavalry').innerHTML=`♞ CAVALERIE<br><small>${40+units.length*3} 🪙</small>`}
+function waveTarget(){return 10+wave*2}
+function terrain(){
+ // Continuous open world: broad grassland with deterministic pixel texture.
+ ctx.fillStyle='#526746';ctx.fillRect(0,0,W,H);
+ for(let i=0;i<2600;i++){
+  const x=(i*83+Math.sin(i*2.1)*12)%W,y=(i*137)%H;
+  ctx.fillStyle=['#607650','#485d3e','#566a45','#536543','#68764d'][i%5];
+  ctx.globalAlpha=.16+(i%4)*.045;ctx.fillRect(x,y,2+(i%3),2+(i%3));
+ }
+ ctx.globalAlpha=1;
+ // Winding dirt roads crossing the whole map.
+ ctx.lineCap='round';ctx.strokeStyle='#8c8059';ctx.globalAlpha=.30;ctx.lineWidth=48;
+ ctx.beginPath();ctx.moveTo(-80,1850);ctx.bezierCurveTo(340,1600,210,1300,820,1120);ctx.bezierCurveTo(1300,970,1240,540,1880,250);ctx.stroke();
+ ctx.strokeStyle='#b2a078';ctx.globalAlpha=.20;ctx.lineWidth=2;
+ for(let k=-1;k<=1;k+=2){ctx.beginPath();ctx.moveTo(-80,1850+k*12);ctx.bezierCurveTo(340,1600+k*12,210,1300+k*12,820,1120+k*12);ctx.bezierCurveTo(1300,970+k*12,1240,540+k*12,1880,250+k*12);ctx.stroke()}
+ ctx.globalAlpha=1;
+ // A river and a shallow crossing in the eastern half of the map.
+ ctx.strokeStyle='#344f50';ctx.lineWidth=62;ctx.beginPath();ctx.moveTo(1320,-80);ctx.bezierCurveTo(1160,420,1500,650,1260,1080);ctx.bezierCurveTo(1050,1450,1420,1740,1190,2280);ctx.stroke();
+ ctx.strokeStyle='#66877a';ctx.lineWidth=46;ctx.stroke();
+ ctx.strokeStyle='#91a99a';ctx.globalAlpha=.32;ctx.lineWidth=2;
+ for(let i=0;i<22;i++){let x=1200+(i*37)%180,y=i*103;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+28,y-8);ctx.stroke()}
+ ctx.globalAlpha=1;
+ // Grass clumps and patches.
+ for(let i=0;i<150;i++){
+  const x=(i*137+23)%W,y=(i*191+47)%H;
+  ctx.fillStyle=i%2?'#3e5638':'#718052';ctx.globalAlpha=.22;
+  ctx.beginPath();ctx.ellipse(x,y,12+(i%5)*3,5+(i%3)*2,(i%7)*.3,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;
+  for(let j=0;j<3;j++){ctx.strokeStyle='#91a064';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+j*3-3,y+3);ctx.lineTo(x+j*3-5,y-3-(j%2)*2);ctx.stroke()}
+ }
+ // Forest clusters spread across the map, leaving travel corridors.
+ for(let i=0;i<92;i++){
+  const x=(i*149+36)%W,y=(i*227+72)%H;
+  const nearRoad=Math.abs(y-(1850-(x*.55)))<100 || Math.abs(x-1300)<95;
+  if(nearRoad && i%3===0)continue;
+  const r=13+(i%4)*3;
+  ctx.fillStyle='#26372988';ctx.beginPath();ctx.ellipse(x+4,y+8,r+5,r*.7,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#4b3929';ctx.fillRect(x-3,y-3,6,14);
+  ctx.fillStyle='#2e4930';ctx.beginPath();ctx.arc(x,y-5,r+4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=i%2?'#48643a':'#587346';ctx.beginPath();ctx.arc(x-4,y-8,r*.78,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#718553';ctx.beginPath();ctx.arc(x+4,y-12,r*.43,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#83945a';ctx.fillRect(x-5,y-17,3,3);ctx.fillRect(x+6,y-7,2,2);
+ }
+ // Rocky outcrops.
+ for(let i=0;i<100;i++){
+  const x=(i*113+68)%W,y=(i*173+91)%H,r=4+(i%5)*2;
+  ctx.fillStyle='#30392d88';ctx.beginPath();ctx.ellipse(x+2,y+4,r+3,r*.65,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=i%2?'#77745a':'#8b8667';ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x-r*.5,y-r*.7);ctx.lineTo(x+r*.6,y-r);ctx.lineTo(x+r,y+1);ctx.lineTo(x+r*.2,y+r*.55);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#aaa17a';ctx.fillRect(x-r*.3,y-r*.55,Math.max(2,r*.45),2);
+ }
+ // Roman forts and settlements: visual landmarks to discover.
+ const forts=[{x:260,y:360,n:'CASTELLUM'},{x:1510,y:420,n:'AVANT-POSTE'},{x:420,y:1690,n:'VILLAGE'},{x:1480,y:1740,n:'FORT DU FLEUVE'}];
+ forts.forEach((f,i)=>{
+  ctx.fillStyle='#273329aa';ctx.fillRect(f.x-54,f.y-38,108,76);
+  ctx.fillStyle='#82795c';ctx.fillRect(f.x-50,f.y-34,100,68);
+  ctx.fillStyle='#b0a17a';ctx.fillRect(f.x-44,f.y-28,88,56);
+  ctx.fillStyle='#4d5a3d';ctx.fillRect(f.x-34,f.y-20,68,40);
+  ctx.fillStyle='#66513b';ctx.fillRect(f.x-9,f.y+3,18,17);
+  for(let k=-1;k<=1;k+=2){ctx.fillStyle='#74684d';ctx.fillRect(f.x+k*43-5,f.y-45,10,20);ctx.fillStyle='#8f825f';ctx.fillRect(f.x+k*43-8,f.y-48,16,5)}
+  ctx.fillStyle='#e3c47c';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(f.n,f.x,f.y-55);
+ });
+ // Scattered crates and broken masonry.
+ for(let i=0;i<35;i++){
+  const x=(i*111+70)%W,y=(i*307+170)%H;
+  ctx.fillStyle='#2b3025aa';ctx.fillRect(x-10,y+5,23,13);
+  ctx.fillStyle='#76543a';ctx.fillRect(x-11,y-1,22,13);
+  ctx.fillStyle='#b28a53';ctx.fillRect(x-11,y+3,22,2);ctx.fillRect(x-2,y-1,3,13);
+ }
+ // Low-contrast elevation bands and small terrain contours.
+ for(let i=0;i<34;i++){
+  const x=(i*173+80)%W,y=(i*241+120)%H;
+  ctx.strokeStyle=i%2?'#b3b07b':'#344832';ctx.globalAlpha=.12;ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(x,y,34+(i%4)*8,13+(i%3)*5,(i%5)*.2,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.globalAlpha=1;
+ // World boundary markers.
+ ctx.strokeStyle='#b49b65';ctx.lineWidth=9;ctx.strokeRect(4,4,W-8,H-8);
+ ctx.strokeStyle='#756d4d';ctx.lineWidth=3;ctx.strokeRect(14,14,W-28,H-28);
+}
+function drawUnit(u,kind='infantry',isEnemy=false,isBoss=false){
+ let x=Math.round(u.x),y=Math.round(u.y),s=isBoss?2.75:kind==='cavalry'?1.9:1.75;
+ const phase=(u.anim||0)*.22, moving=(u.moving||false),step=moving?Math.sin(phase)*3:Math.sin(phase*.45)*.7;
+ const body=isEnemy?'#344d63':kind==='archer'?'#657d46':'#a13d2d';
+ const dark='#29231b',gold='#e3c47c',steel='#c8c9b9',skin=isEnemy?'#b47a56':'#d8b887';
+ // grounded shadow
+ ctx.fillStyle='#1b211a99';ctx.beginPath();ctx.ellipse(x,y+13*s,12*s,4*s,0,0,Math.PI*2);ctx.fill();
+ // cavalry mount with animated legs
+ if(kind==='cavalry'){
+  ctx.fillStyle='#3d3026';ctx.fillRect(x-15*s,y-5*s,29*s,10*s);
+  ctx.fillStyle='#765039';ctx.fillRect(x-12*s,y-4*s,23*s,7*s);
+  ctx.fillStyle='#4b3326';
+  ctx.fillRect(x-10*s,y+4*s,3*s,7*s+step);ctx.fillRect(x+8*s,y+4*s,3*s,7*s-step);
+  ctx.fillRect(x+9*s,y-10*s,7*s,8*s);
+  ctx.fillStyle='#b88a58';ctx.fillRect(x+12*s,y-9*s,3*s,2*s);
+ }
+ // legs animate separately
+ ctx.fillStyle=dark;
+ ctx.fillRect(x-4*s,y+5*s,3*s,7*s+step);ctx.fillRect(x+2*s,y+5*s,3*s,7*s-step);
+ ctx.fillStyle='#514235';ctx.fillRect(x-5*s,y+10*s+step,5*s,2*s);ctx.fillRect(x+1*s,y+10*s-step,5*s,2*s);
+ // torso, tunic and belt
+ ctx.fillStyle=dark;ctx.fillRect(x-6*s,y-7*s,12*s,15*s);
+ ctx.fillStyle=body;ctx.fillRect(x-5*s,y-7*s,10*s,13*s);
+ ctx.fillStyle=gold;ctx.fillRect(x-5*s,y+3*s,10*s,2*s);
+ // segmented shoulder armour
+ ctx.fillStyle=isEnemy?'#718394':'#b99b62';ctx.fillRect(x-7*s,y-7*s,14*s,3*s);
+ ctx.fillStyle=steel;ctx.fillRect(x-5*s,y-5*s,2*s,5*s);ctx.fillRect(x+3*s,y-5*s,2*s,5*s);
+ // head and helmet
+ ctx.fillStyle=skin;ctx.fillRect(x-4*s,y-14*s,8*s,7*s);
+ ctx.fillStyle=dark;ctx.fillRect(x-6*s,y-16*s,12*s,4*s);
+ ctx.fillStyle=isEnemy?'#566c80':'#d4b36b';ctx.fillRect(x-5*s,y-17*s,10*s,3*s);
+ ctx.fillStyle=gold;ctx.fillRect(x-1*s,y-20*s,2*s,4*s);
+ if(isEnemy){
+  // Distinct northern-warrior silhouette: side horns and a blue-grey crest.
+  ctx.fillStyle='#aeb8bf';ctx.fillRect(x-8*s,y-17*s,3*s,3*s);ctx.fillRect(x+5*s,y-17*s,3*s,3*s);
+  ctx.fillStyle='#8c9ba5';ctx.fillRect(x-2*s,y-21*s,4*s,3*s);
+ }
+ // shield, with central boss
+ ctx.fillStyle=dark;ctx.fillRect(x-12*s,y-6*s,6*s,13*s);
+ ctx.fillStyle=isEnemy?'#263e55':'#a64a35';ctx.fillRect(x-11*s,y-5*s,4*s,11*s);
+ ctx.fillStyle=gold;ctx.fillRect(x-10*s,y-1*s,2*s,3*s);
+ if(isEnemy){
+  ctx.fillStyle='#b8c2c8';ctx.fillRect(x-11*s,y-4*s,1.5*s,8*s);
+  ctx.fillStyle='#d2d7d9';ctx.fillRect(x-10*s,y-2*s,1*s,2*s);
+ }
+ // weapon animation
+ const swing=Math.sin((u.anim||0)*.32)*(u.attacking?9:2);
+ if(kind==='archer'&&!isEnemy){
+  ctx.strokeStyle='#e2bd77';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+10*s,y-2*s,7*s,-1.25,1.25);ctx.stroke();
+  ctx.strokeStyle=steel;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+10*s,y-9*s);ctx.lineTo(x+10*s,y+5*s);ctx.stroke();
+ }else{
+  ctx.strokeStyle=steel;ctx.lineWidth=2.7;ctx.beginPath();ctx.moveTo(x+7*s,y+4*s);ctx.lineTo(x+(13+swing)*s,y-10*s);ctx.stroke();
+  ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+5*s,y+2*s);ctx.lineTo(x+10*s,y+5*s);ctx.stroke();
+ }
+ if(isBoss){
+  ctx.strokeStyle='#e5a84f';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,24*s/2,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='#f0d18a';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('BOSS',x,y-25*s);
+ }
+ if(u.hit>0){ctx.fillStyle='#fff0bb';ctx.globalAlpha=Math.min(1,u.hit/8);ctx.beginPath();ctx.arc(x,y,16*s,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+}
+let camera={x:0,y:0};
+function draw(){
+ camera.x=hero.x;camera.y=hero.y;
+ ctx.clearRect(0,0,VIEW_W,VIEW_H);
+ ctx.save();
+ // Slightly elevated, oblique camera: compress depth and add a subtle diagonal.
+ ctx.translate(VIEW_W/2,VIEW_H/2);
+ ctx.transform(1,.12,-.06,.82,0,0);
+ ctx.translate(-camera.x,-camera.y);
+ terrain();
+ // Capturable strategic locations: pixel-art palisade, banner and ownership ring.
+ outposts.forEach(o=>{
+  const col=o.owner==='player'?'#d8bd73':o.owner==='enemy'?'#9a5142':'#9a9b83';
+  ctx.fillStyle='#263126';ctx.fillRect(o.x-42,o.y-28,84,56);
+  ctx.fillStyle='#806b48';ctx.fillRect(o.x-38,o.y-24,76,48);
+  ctx.fillStyle='#c2a56a';ctx.fillRect(o.x-31,o.y-18,62,36);
+  ctx.fillStyle='#4b5c3e';ctx.fillRect(o.x-25,o.y-13,50,26);
+  for(let k=-1;k<=1;k++){ctx.fillStyle='#d2bd86';ctx.fillRect(o.x+k*24-3,o.y-31,6,12)}
+  ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.arc(o.x,o.y,48,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle=col;ctx.fillRect(o.x-2,o.y-55,4,25);
+  ctx.beginPath();ctx.moveTo(o.x+2,o.y-54);ctx.lineTo(o.x+25,o.y-48);ctx.lineTo(o.x+2,o.y-40);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f4e4bc';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(o.name,o.x,o.y+68);
+  if(o.owner!=='player'&&o.progress>0){ctx.fillStyle='#20251d';ctx.fillRect(o.x-32,o.y+76,64,6);ctx.fillStyle='#e2c477';ctx.fillRect(o.x-32,o.y+76,64*clamp(o.progress/100,0,1),6)}
+ });
+ // pickups
+ pickups.forEach(p=>{ctx.fillStyle=p.type==='coin'?'#e4bf62':'#8cc16e';ctx.beginPath();ctx.arc(p.x,p.y,8,0,7);ctx.fill();ctx.fillStyle='#fff0b7';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(p.type==='coin'?'$':'＋',p.x,p.y+4)});
+ // sparks, dust and arrows
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/18);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);ctx.globalAlpha=1});
+ projectiles.forEach(p=>{ctx.strokeStyle='#ead8a2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*3,p.y-p.vy*3);ctx.stroke()});
+ // Depth-sorted armies: characters lower on the map are drawn in front.
+ const actors=[
+  ...enemies.map(e=>({u:e,enemy:true})),
+  ...units.map(u=>({u,enemy:false})),
+  {u:hero,enemy:false,commander:true}
+ ].sort((a,b)=>a.u.y-b.u.y);
+ actors.forEach(({u,enemy,commander})=>{
+  if(enemy){let w=u.boss?52:30;ctx.fillStyle='#241a16';ctx.fillRect(u.x-w/2,u.y-27,w,5);ctx.fillStyle=u.boss?'#e6a54d':'#d65d4b';ctx.fillRect(u.x-w/2,u.y-27,w*clamp(u.hp/u.max,0,1),5)}
+  drawUnit(u,u.boss?'brute':(u.type||'infantry'),!!enemy,!!u.boss);
+  if(commander){ctx.strokeStyle='#f0d99a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(u.x,u.y,23,0,7);ctx.stroke();ctx.fillStyle='#fff2ca';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('COMMANDANT',u.x,u.y-34)}
+ });
+ ctx.restore();
+ // Minimal compass/map indicator in screen space.
+ ctx.fillStyle='#1b241dcc';ctx.fillRect(VIEW_W-104,12,88,48);
+ ctx.strokeStyle='#c8a665';ctx.lineWidth=1.5;ctx.strokeRect(VIEW_W-104,12,88,48);
+ ctx.fillStyle='#e7d19a';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('CARTE',VIEW_W-60,27);
+ ctx.fillStyle='#82936a';ctx.fillRect(VIEW_W-94,34,68,16);
+ ctx.fillStyle='#e5c27c';ctx.fillRect(VIEW_W-94+(hero.x/W)*64-2,34+(hero.y/H)*12-2,5,5);
+ if(paused&&!dead){ctx.fillStyle='#10160dcc';ctx.fillRect(150,315,300,90);ctx.fillStyle='#f0d99a';ctx.font='bold 28px system-ui';ctx.textAlign='center';ctx.fillText('PAUSE',300,370)}
+}
+function nearest(x,y,range=1e9){let best=null,d=range;for(const e of enemies){let q=Math.hypot(e.x-x,e.y-y);if(q<d){d=q;best=e}}return best}
+function moveToward(a,b,s,dt){let d=Math.hypot(b.x-a.x,b.y-a.y)||1;a.x+=(b.x-a.x)/d*s*dt;a.y+=(b.y-a.y)/d*s*dt}
+function chooseReward(){
+ paused=true;
+ const pool=[
+  {icon:'⚔️',name:'Lames affûtées',desc:'+1 niveau de dégâts pour la légion',rarity:'COMMUNE',weight:34,apply(){upgrades.attack++;}},
+  {icon:'🛡️',name:'Armures renforcées',desc:'+25 PV max et soin de 25 PV',rarity:'COMMUNE',weight:34,apply(){hero.maxHp+=25;hero.hp=Math.min(hero.maxHp,hero.hp+25);upgrades.armor++;}},
+  {icon:'👥',name:'Renforts',desc:'+2 légionnaires immédiatement',rarity:'COMMUNE',weight:30,apply(){for(let i=0;i<2;i++)units.push(makeUnit('infantry',hero.x+rand(-30,30),hero.y+rand(-30,30)));}},
+  {icon:'🏹',name:'Recrues archères',desc:'+1 archer dans ta troupe',rarity:'COMMUNE',weight:28,apply(){units.push(makeUnit('archer',hero.x+rand(-25,25),hero.y+rand(-25,25)));}},
+  {icon:'🪙',name:'Trésor de guerre',desc:'+100 pièces pour recruter ou améliorer',rarity:'RARE',weight:18,apply(){gold+=100;}},
+  {icon:'❤️',name:'Ravitaillement royal',desc:'Récupère 70 PV et +15 PV max',rarity:'RARE',weight:18,apply(){hero.maxHp+=15;hero.hp=Math.min(hero.maxHp,hero.hp+70);}},
+  {icon:'🐎',name:'Cavalerie alliée',desc:'+2 cavaliers rapides',rarity:'RARE',weight:16,apply(){for(let i=0;i<2;i++)units.push(makeUnit('cavalry',hero.x+rand(-25,25),hero.y+rand(-25,25)));}},
+  {icon:'🦅',name:'Œil du légat',desc:'Équipement permanent : portée et puissance des archers améliorées',rarity:'ÉPIQUE',weight:9,apply(){upgrades.attack+=2;units.filter(u=>u.type==='archer').forEach(u=>{u.maxHp+=12;u.hp+=12});}},
+  {icon:'🏛️',name:'Intendant impérial',desc:'Équipement permanent : revenus des territoires doublés',rarity:'ÉPIQUE',weight:9,apply(){upgrades.economy+=3;gold+=60;}},
+  {icon:'⚡',name:'Fureur de Mars',desc:'Synergie : +3 dégâts et +1 niveau d’armure',rarity:'ÉPIQUE',weight:8,apply(){upgrades.attack+=3;upgrades.armor++;}},
+  {icon:'👑',name:'Aigle impérial',desc:'Légendaire : +5 niveaux de dégâts, +3 armures et +150 pièces',rarity:'LÉGENDAIRE',weight:3,apply(){upgrades.attack+=5;upgrades.armor+=3;gold+=150;}},
+  {icon:'🔥',name:'Légion immortelle',desc:'Légendaire : +4 soldats, +2 archers et +100 PV max',rarity:'LÉGENDAIRE',weight:3,apply(){for(let i=0;i<4;i++)units.push(makeUnit('infantry',hero.x+rand(-35,35),hero.y+rand(-35,35)));for(let i=0;i<2;i++)units.push(makeUnit('archer',hero.x+rand(-35,35),hero.y+rand(-35,35)));hero.maxHp+=100;hero.hp=hero.maxHp;}}
+ ];
+ function drawCard(){let total=pool.reduce((s,c)=>s+c.weight,0),r=Math.random()*total;for(const c of pool){r-=c.weight;if(r<=0)return c}return pool[0]}
+ const chosen=[];while(chosen.length<3){let c=drawCard();if(!chosen.includes(c))chosen.push(c)}
+ $('cardOptions').innerHTML='';
+ chosen.forEach(c=>{let b=document.createElement('button');b.className='rewardCard';let colors={'COMMUNE':'#9da99a','RARE':'#62a9db','ÉPIQUE':'#bd83e6','LÉGENDAIRE':'#e6b84e'};b.style.borderColor=colors[c.rarity];b.style.background=`linear-gradient(110deg, ${colors[c.rarity]}22, #20271f)`;b.innerHTML=`<span class="em">${c.icon}</span><span><b>${c.name}</b><small>${c.desc}</small><small style="color:${colors[c.rarity]};font-weight:900;letter-spacing:1px">${c.rarity}</small></span>`;b.onclick=()=>{c.apply();$('cardChoice').style.display='none';paused=false;say(`${c.rarity} : ${c.name} !`);ui();save()};$('cardOptions').appendChild(b)});
+ $('cardChoice').style.display='flex';
+}
+function damageEnemy(e,n){e.hp-=n;e.hit=8;
+ for(let i=0;i<5;i++)particles.push({x:e.x,y:e.y,vx:rand(-2.2,2.2),vy:rand(-2.2,2.2),life:rand(8,18),size:rand(2,4),color:i%2?'#f0d18a':'#d96a4d'});if(e.hp<=0){gold+=Math.round((e.boss?70:5)*(1+upgrades.economy*.25));xp+=e.boss?65:9;kills++;waveKills++;if(Math.random()<.25)pickups.push({x:e.x,y:e.y,type:Math.random()<.7?'coin':'heal'});if(xp>=level*40){xp-=level*40;level++;hero.maxHp+=5;hero.hp=Math.min(hero.maxHp,hero.hp+12);say('Niveau supérieur ! Choisis une carte.');chooseReward()}if(e.boss)say('Boss vaincu ! Belle victoire !')}}
+function spawnEnemy(){let a=rand(0,Math.PI*2),dist=rand(300,360),boss=wave%5===0&&!bossSpawned;let e={x:clamp(hero.x+Math.cos(a)*dist,24,W-24),y:clamp(hero.y+Math.sin(a)*dist,24,H-24),hp:boss?600+wave*90:35+wave*13,max:boss?600+wave*90:35+wave*13,cd:0,boss,hit:0,speed:boss?.58:.72+wave*.018};if(boss){bossSpawned=true;say('ALERTE : un chef ennemi approche !')}enemies.push(e)}
+function formationSpot(i){let n=units.length,ang=i/Math.max(1,n)*Math.PI*2;if(formation===0)return{x:hero.x+Math.cos(ang)*55,y:hero.y+Math.sin(ang)*55};if(formation===1){let col=i%5,row=Math.floor(i/5);return{x:hero.x+(col-2)*32,y:hero.y+65+row*28}}let col=Math.floor(i/3),row=i%3;return{x:hero.x+(row-1)*32,y:hero.y+55+col*28}}
+function update(dt){frame+=dt;hero.anim+=dt;hero.hit=Math.max(0,hero.hit-dt);if(hero.cd>0)hero.cd-=dt;let mag=Math.hypot(joy.x,joy.y)||1;hero.x=clamp(hero.x+joy.x/mag*3.1*dt,35,W-35);hero.y=clamp(hero.y+joy.y/mag*3.1*dt,45,H-35);
+ // Capture when the commander reaches an outpost and nearby enemies are cleared.
+ outposts.forEach(o=>{
+  const near=Math.hypot(hero.x-o.x,hero.y-o.y)<105;
+  const contested=enemies.some(e=>Math.hypot(e.x-o.x,e.y-o.y)<125);
+  if(o.owner!=='player'&&near&&!contested){
+   o.progress=Math.min(100,o.progress+0.42*dt);
+   if(o.progress>=100){o.owner='player';gold+=55;say(`${o.name} conquis ! +55 pièces. Revenus réguliers débloqués.`);save()}
+  }else if(o.owner!=='player'&&contested&&near){o.progress=Math.max(0,o.progress-.2*dt)}
+ });
+ incomeClock+=dt;
+ if(incomeClock>600){incomeClock=0;let held=outposts.filter(o=>o.owner==='player').length;if(held){gold+=held*8;say(`Les territoires rapportent ${held*8} pièces.`);ui();save()}}
+ spawnTimer-=dt;if(spawnTimer<=0){spawnEnemy();spawnTimer=Math.max(17,68-wave*2.4)}
+ if(waveKills>=waveTarget()&&enemies.length===0){wave++;waveKills=0;bossSpawned=false;gold+=12+wave*2;say(`Vague ${wave} : les ennemis arrivent !`);spawnTimer=45}
+ units.forEach((u,i)=>{u.anim+=dt;u.hit=Math.max(0,u.hit-dt);let target=nearest(u.x,u.y,u.type==='archer'?210:150),spot=formationSpot(i);if(target){let d=Math.hypot(target.x-u.x,target.y-u.y),range=u.type==='archer'?135:u.type==='cavalry'?25:23;if(d>range){u.moving=true;u.attacking=false;moveToward(u,target,(u.type==='cavalry'?3.4:u.type==='archer'?2.2:2.5),dt)}else{u.moving=false;u.attacking=true;u.cd-=dt;if(u.cd<=0){
+ if(u.type==='archer'){projectiles.push({x:u.x+8,y:u.y-3,vx:(target.x-u.x)/(d||1)*6,vy:(target.y-u.y)/(d||1)*6,target,damage:13+upgrades.attack*4,life:55})}
+ else damageEnemy(target,(u.type==='cavalry'?22:16)+upgrades.attack*4);
+ u.cd=u.type==='archer'?48:u.type==='cavalry'?28:36}}}else{u.moving=Math.hypot(spot.x-u.x,spot.y-u.y)>8;u.attacking=false;moveToward(u,spot,u.type==='cavalry'?3.0:2.5,dt)}});
+ enemies.forEach(e=>{e.hit=Math.max(0,e.hit-dt);let d=Math.hypot(hero.x-e.x,hero.y-e.y);if(d>22)moveToward(e,hero,e.speed,dt);else{e.cd-=dt;if(e.cd<=0){let dmg=(e.boss?13:5+wave*.35)*(1-upgrades.armor*.07);hero.hp-=Math.max(1,dmg);hero.hit=8;e.cd=e.boss?40:48}}});
+ // Commandant also strikes nearby enemies
+ let target=nearest(hero.x,hero.y,35);if(target){hero.cd-=dt;if(hero.cd<=0){damageEnemy(target,18+upgrades.attack*5);hero.cd=35}}
+ // Advance arrows and create impact sparks
+ projectiles=projectiles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.target&&p.target.hp>0&&Math.hypot(p.x-p.target.x,p.y-p.target.y)<13){damageEnemy(p.target,p.damage);return false}return p.life>0});
+ particles=particles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;return p.life>0});
+ enemies=enemies.filter(e=>e.hp>0);
+ pickups=pickups.filter(p=>{if(Math.hypot(p.x-hero.x,p.y-hero.y)<28){if(p.type==='coin')gold+=12;else hero.hp=Math.min(hero.maxHp,hero.hp+18);return false}return true});
+ if(hero.hit>0){ctx.fillStyle='rgba(150,35,25,.07)';ctx.fillRect(0,0,W,H)}
+ if(hero.hp<=0){hero.hp=0;dead=true;$('result').textContent=`Vague atteinte : ${wave} · Ennemis vaincus : ${kills}`;$('gameover').style.display='flex';say('La légion est tombée.')}
+ if(frame-lastSave>180){save();lastSave=frame}
+ ui();
+}
+let last=0;function loop(t){requestAnimationFrame(loop);let dt=Math.min((t-last)/16.67||1,2);last=t;if(!paused&&!dead)update(dt);draw()}requestAnimationFrame(loop);
+function buy(type){let c=costs()[type];if(gold<c){say('Pas assez de pièces.');return}gold-=c;upgrades[type]++;if(type==='armor'){hero.maxHp+=15;hero.hp=Math.min(hero.maxHp,hero.hp+15)}if(type==='capacity')say('Capacité de la légion augmentée !');else say('Amélioration achetée !');ui();save()}
+$('recruit').onclick=()=>{let cost=15+units.length*2;if(gold<cost)return say('Pas assez de pièces.');if(units.length>=12+upgrades.capacity*4)return say('Effectif maximal atteint. Améliore le camp.');gold-=cost;units.push(makeUnit('infantry',hero.x+rand(-25,25),hero.y+rand(-25,25)));say('Un légionnaire rejoint les rangs.');ui();save()};
+$('archer').onclick=()=>{let cost=25+units.length*2;if(gold<cost)return say('Pas assez de pièces.');if(units.length>=12+upgrades.capacity*4)return say('Effectif maximal atteint.');gold-=cost;units.push(makeUnit('archer',hero.x+rand(-25,25),hero.y+rand(-25,25)));say('Un archer rejoint la légion.');ui();save()};
+$('cavalry').onclick=()=>{let cost=40+units.length*3;if(gold<cost)return say('Pas assez de pièces.');if(units.length>=12+upgrades.capacity*4)return say('Effectif maximal atteint.');gold-=cost;units.push(makeUnit('cavalry',hero.x+rand(-25,25),hero.y+rand(-25,25)));say('Un cavalier rejoint la légion.');ui();save()};
+$('upAttack').onclick=()=>buy('attack');$('upArmor').onclick=()=>buy('armor');$('upEconomy').onclick=()=>buy('economy');$('upCapacity').onclick=()=>buy('capacity');
+$('formation').onclick=()=>{formation=(formation+1)%3;ui();say('Formation : '+['cercle','ligne','colonne'][formation]);save()};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Reprendre':'Ⅱ Pause'};
+$('reset').onclick=()=>{if(confirm('Recommencer la campagne depuis le début ?')){localStorage.removeItem(SAVE);defaults();$('gameover').style.display='none'}};
+$('continue').onclick=()=>{localStorage.removeItem(SAVE);defaults();$('gameover').style.display='none';$('pause').textContent='Ⅱ Pause'};
+const joyEl=$('joy'),knob=$('knob');let active=false;function setJoy(e){let r=joyEl.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=34,l=Math.hypot(x,y)||1;if(l>m){x=x/l*m;y=y/l*m}joy.x=x/m;joy.y=y/m;knob.style.left=(32+x)+'px';knob.style.top=(32+y)+'px'}
+joyEl.onpointerdown=e=>{active=true;joyEl.setPointerCapture(e.pointerId);setJoy(e)};joyEl.onpointermove=e=>{if(active)setJoy(e)};function release(){active=false;joy.x=joy.y=0;knob.style.left='32px';knob.style.top='32px'}joyEl.onpointerup=release;joyEl.onpointercancel=release;
+canvas.addEventListener('pointerdown',e=>{let r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)*VIEW_W/r.width-VIEW_W/2,sy=(e.clientY-r.top)*VIEW_H/r.height-VIEW_H/2;
+ let det=.8272,dx=(.82*sx+.06*sy)/det,dy=(-.12*sx+sx*0+1*sy)/det,x=hero.x+dx,y=hero.y+dy;let p=pickups.find(p=>Math.hypot(p.x-x,p.y-y)<25);if(p){if(p.type==='coin')gold+=12;else hero.hp=Math.min(hero.maxHp,hero.hp+18);pickups=pickups.filter(q=>q!==p);ui()}});
+defaults();load();ui();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});window.addEventListener('pagehide',save);
+})();
+</script></body></html>
