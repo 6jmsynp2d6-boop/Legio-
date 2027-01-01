@@ -1,0 +1,11 @@
+LEGIO V15 — PACK IPHONE
+
+Publier tout le contenu de ce dossier à la racine du dépôt GitHub Pages.
+Conserver le dossier game avec tous ses fichiers.
+Ouvrir ensuite https://6jmsynp2d6-boop.github.io/Legio-/
+Le launcher ouvre ./game/index.html.
+
+V15 : vagues limitées au nombre prévu, arrêt des apparitions après le quota, boss garanti comme dernier ennemi de la vague 5, puis changement de région après sa défaite.
+
+
+VERSION V20 : boutique régionale étoffée, stock tournant, objets exclusifs aux cinq biomes, difficulté des vagues renforcée et décor de cartes enrichi.
