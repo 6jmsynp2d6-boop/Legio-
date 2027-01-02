@@ -1,0 +1,31 @@
+LEGIO V02.3 — RECRUTEMENT DE SECOURS + CORRECTIF DE CACHE
+
+Cette archive contient les 6 fichiers complets du jeu, directement à la racine.
+
+Installation :
+1. Décompresser l’archive.
+2. Remplacer les 6 fichiers à la racine du dépôt GitHub (pas dans un dossier).
+3. Valider les changements et attendre la fin du déploiement GitHub Pages.
+4. Fermer les onglets du site sur Safari, puis rouvrir le site.
+
+Nouveauté V02.3 — recrutement de secours :
+- Si l’effectif tombe à zéro, la première infanterie est gratuite.
+- De 1 à 3 soldats, les prix restent fortement réduits.
+- Au-delà, les tarifs augmentent progressivement avec l’effectif.
+- Les prix affichés et ceux débités utilisent exactement le même calcul.
+- Cette règle s’applique à l’infanterie, aux archers, à la cavalerie, aux lanciers et aux médecins.
+
+Contenu V02 conservé :
+- Médecin ennemi garanti à partir de la vague 3.
+- Assassin ennemi garanti à partir de la vague 4.
+- Silhouettes et insignes distincts pour les deux unités.
+- Quatre formations tactiques.
+- Améliorations temporaires réinitialisées à chaque nouvelle région, progression permanente conservée.
+
+Correctif de cache :
+- Nouvelle clé de cache V02.3.
+- Suppression automatique des anciennes caches LEGIO lors de l’activation.
+- Lectures limitées à la cache active.
+- Activation immédiate du nouveau service worker.
+
+Repère visuel : le pied de page doit afficher LEGIO V02.3.
