@@ -1,0 +1,10 @@
+LEGIO V30 - ECONOMIE ET BOUTIQUE
+
+INSTALLATION GITHUB PAGES :
+1. Remplacer les fichiers du depot par TOUS les fichiers de cette archive.
+2. Les fichiers doivent etre directement a la racine de la branche publiee (main / root).
+3. Ne pas recreer de dossier game : index.html est directement le jeu.
+4. Commit les changements, puis attendre le deploiement GitHub Pages.
+5. Ouvrir https://6jmsynp2d6-boop.github.io/Legio-/
+
+Cette archive est aplatie pour une publication depuis telephone.
