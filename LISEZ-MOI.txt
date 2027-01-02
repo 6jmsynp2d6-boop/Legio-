@@ -1,0 +1,19 @@
+LEGIO V02 — FRONTIÈRES EN GUERRE
+
+Installation :
+1. Décompresser cette archive.
+2. Remplacer les fichiers à la racine du dépôt GitHub par ceux de l'archive.
+3. Vérifier que index.html, sw.js, manifest.json, icon-192.png et icon-512.png sont bien à la racine.
+4. Publier les changements puis recharger le jeu. Sur iPhone, fermer l'onglet Safari puis rouvrir le site si l'ancienne version reste en cache.
+
+Nouveautés V02 :
+- 4 formations tactiques : cercle, ligne, colonne et carré.
+- Nouveaux ennemis : médic de soutien et assassin.
+- Les médics soignent les ennemis proches ; les assassins peuvent effectuer une ruée sur le commandant.
+- Les boss passent en seconde phase à 50 % de PV : ils deviennent plus rapides et plus dangereux.
+- Introduction progressive des nouveaux ennemis à partir des vagues 3 et 4.
+
+Conservation :
+- Les sauvegardes V01 sont conservées (même clé de sauvegarde).
+- Les systèmes de camp, bâtiments, arbre de compétences, boutique, équipement, classes, recrutement, captures de forts, camps ennemis destructibles, régions, vagues, butin et récompenses de V01 sont conservés.
+- Le cache du navigateur est renouvelé pour forcer le chargement de V02.
