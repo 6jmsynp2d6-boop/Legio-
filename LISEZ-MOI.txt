@@ -1,0 +1,48 @@
+LEGIO V02.5 — COMBATS RENFORCÉS + CORRECTIF DE CACHE
+
+Cette archive contient les 6 fichiers complets du jeu, directement à la racine.
+
+Installation :
+1. Décompresser l’archive.
+2. Remplacer les 6 fichiers à la racine du dépôt GitHub (pas dans un dossier).
+3. Valider les changements et attendre la fin du déploiement GitHub Pages.
+4. Fermer les onglets du site sur Safari, puis rouvrir le site.
+
+Nouveauté V02.4 — recrutement de secours :
+- Si l’effectif tombe à zéro, la première infanterie est gratuite.
+- De 1 à 3 soldats, les prix restent fortement réduits.
+- Au-delà, les tarifs augmentent progressivement avec l’effectif.
+- Les prix affichés et ceux débités utilisent exactement le même calcul.
+- Cette règle s’applique à l’infanterie, aux archers, à la cavalerie, aux lanciers et aux médecins.
+
+Contenu V02 conservé :
+- Médecin ennemi garanti à partir de la vague 3.
+- Assassin ennemi garanti à partir de la vague 4.
+- Silhouettes et insignes distincts pour les deux unités.
+- Quatre formations tactiques.
+- Améliorations temporaires réinitialisées à chaque nouvelle région, progression permanente conservée.
+
+Correctif de cache :
+- Nouvelle clé de cache V02.4.
+- Suppression automatique des anciennes caches LEGIO lors de l’activation.
+- Lectures limitées à la cache active.
+- Activation immédiate du nouveau service worker.
+
+Repère visuel : le pied de page doit afficher LEGIO V02.4.
+
+
+Nouveauté V02.4 — ennemis spécialisés plus fréquents :
+- Médecins garantis à intervalles réguliers à partir de la vague 3.
+- Assassins garantis à intervalles réguliers à partir de la vague 4.
+- Les intervalles se raccourcissent progressivement dans les vagues avancées.
+- Les apparitions garanties ne sont plus écrasées par le tirage aléatoire des élites.
+
+
+Nouveautés V02.5 — sensations de combat :
+- Secousses légères de caméra lors des impacts, plus fortes pour les coups de boss.
+- Effets de coup visibles quand un ennemi touche le héros ou un soldat.
+- Impacts renforcés sur les attaques de boss, avec onde visuelle.
+- Les effets restent légers pour préserver la fluidité sur mobile.
+- Économie de recrutement, ennemis spécialisés, formations et progression du camp conservés.
+
+Repère visuel : le pied de page doit afficher LEGIO V02.5.
