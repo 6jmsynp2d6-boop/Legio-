@@ -1,6 +1,0 @@
-LEGIO V01 — VERSION DE CAMPAGNE
-
-Archive aplatie : tous les fichiers sont directement à la racine du dépôt GitHub Pages.
-Remplacer les fichiers correspondants, effectuer un commit, puis attendre le déploiement vert.
-
-V01 : pièces de bataille réinitialisées à chaque nouvelle vague, affichage de l’effectif actuel/maximal, ressources de combat simplifiées et écran du camp épuré. Les pierres restent conservées et utilisables dans les menus concernés.
