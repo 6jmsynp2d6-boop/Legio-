@@ -1,0 +1,8 @@
+LEGIO V03.13 — MENUS RÉPARÉS
+
+- Réparation des interactions du menu principal sur mobile.
+- Nouvelle partie, Reprendre, Options et Codex disposent d'une gestion tactile explicite.
+- Conservation des modifications de sauvegarde et de reprise de V03.12.
+- Cache précédent supprimé automatiquement à l'activation.
+
+Remplacer les 6 fichiers à la racine du dépôt GitHub Pages.
