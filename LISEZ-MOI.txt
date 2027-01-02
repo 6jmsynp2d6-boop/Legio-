@@ -1,0 +1,10 @@
+LEGIO V03.7 — OPTIONS, CODEX & AUDIO
+
+- Options fonctionnelles : musique et effets sonores activables séparément.
+- Volume général réglable et préférences conservées sur l’appareil.
+- Musique originale générée par synthèse audio dans le navigateur, sans fichier musical externe.
+- Effets de combat : impacts, coups lourds de boss.
+- Codex rempli : unités alliées, ennemis, boss, cinq régions, bâtiments, butin et règles.
+- Menu principal conservé : Nouvelle partie et Reprendre.
+
+Sur iPhone, Safari autorise le son après une première interaction (Nouvelle partie ou Reprendre). Remplacer les six fichiers à la racine du dépôt GitHub Pages.
