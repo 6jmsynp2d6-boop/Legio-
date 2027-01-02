@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#171d16"><title>LEGIO V34.1 — Monde densifié</title>
+<style>
+:root{color-scheme:dark;--gold:#d8b66c;--panel:rgba(22,29,22,.88)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171d16;font-family:system-ui,-apple-system,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}.hud{position:fixed;z-index:3;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.brand,.stats,.hint,.joystick,.actions{background:var(--panel);border:1px solid rgba(216,182,108,.55);box-shadow:0 5px 20px #0005;border-radius:14px}.brand{padding:9px 13px}.brand strong{display:block;color:#f1d58f;letter-spacing:2px;font-family:Georgia,serif;font-size:21px}.brand small{color:#c6b995;font-size:10px;letter-spacing:1px}.stats{padding:8px 11px;text-align:right;font-size:12px;color:#f4e5c1;line-height:1.55}.stats b{color:#f3ce78}.hint{position:fixed;z-index:3;top:calc(env(safe-area-inset-top) + 76px);left:50%;transform:translateX(-50%);padding:7px 12px;color:#eee0bd;font-size:11px;white-space:nowrap}.joystick{position:fixed;z-index:4;right:18px;left:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 22px);width:148px;height:148px;border-radius:50%;background:radial-gradient(circle,#354332aa 0%,#172019bb 68%);border:2px solid #e4c77caa;box-shadow:0 5px 22px #0007,inset 0 0 18px #0005;touch-action:none;display:grid;place-items:center}
+.stick{position:absolute;left:49px;top:49px;width:48px;height:48px;border-radius:50%;background:linear-gradient(#fff0c9,#d4ad61);border:2px solid #fff1c8;box-shadow:0 4px 12px #0009;pointer-events:none}
+.minimap{position:fixed;z-index:4;right:13px;top:calc(env(safe-area-inset-top) + 104px);width:108px;height:108px;border:2px solid #d8b66c;border-radius:13px;background:rgba(22,29,22,.92);box-shadow:0 5px 18px #0007;overflow:hidden}
+.minimap canvas{width:100%;height:100%;display:block}
+.maplabel{position:absolute;left:0;right:0;top:4px;text-align:center;color:#f4d58c;font-size:9px;font-weight:800;letter-spacing:1.2px;text-shadow:0 1px 3px #000;pointer-events:none}
+@media(max-width:390px){.minimap{width:96px;height:96px;top:calc(env(safe-area-inset-top) + 100px)}.stats{font-size:10px}.hint{top:calc(env(safe-area-inset-top) + 72px);font-size:9px}}.actions{position:fixed;z-index:4;left:18px;right:auto;bottom:calc(env(safe-area-inset-bottom) + 35px);padding:12px 15px;color:#f3d58c;font-weight:700;font-size:12px}.status{position:fixed;z-index:3;bottom:calc(env(safe-area-inset-bottom) + 12px);left:50%;transform:translateX(-50%);font-size:10px;color:#e5d7b4;background:#171d16b8;padding:5px 9px;border-radius:9px;white-space:nowrap}#error{display:none;position:fixed;z-index:10;inset:15px;background:#211b16;color:#fff;padding:20px;border:1px solid #d8b66c;border-radius:14px;overflow:auto}#error b{color:#f2cf7d}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body><div id="game"></div>
+<div class="hud"><div class="brand"><strong>LEGIO</strong><small>V34.1 · MONDE DENSIFIÉ</small></div><div class="stats">⚔ <b>COMMANDANT</b><br>🏛 CAMP ROMAIN<br><span id="pos">POSITION 0 · 0</span></div></div>
+<div class="hint">V34.1 · monde densifié · lieux · végétation · faune</div>
+<div class="joystick" id="joy" aria-label="Joystick de déplacement"><div class="stick" id="stick"></div></div><div class="minimap"><canvas id="map" width="284" height="284"></canvas><div class="maplabel">CARTE · POSITION</div></div><div class="actions" id="center">CAMÉRA · SUIVI</div><div class="status">Monde densifié · sanctuaire · carrière · verger · garnison</div>
+<div id="error"><b>Le moteur 3D n'a pas pu démarrer.</b><p>Ce prototype charge Three.js depuis un CDN et nécessite une connexion Internet au premier lancement. Vérifie la connexion puis recharge la page.</p><p id="errdetail"></p></div>
+<script type="module">
+import * as THREE from 'three';
+const root=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7ad);scene.fog=new THREE.Fog(0x9bb7ad,55,125);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,240);camera.position.set(10,14,13);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f0e8,0x59604a,2.1));const sun=new THREE.DirectionalLight(0xffe5b3,3.0);sun.position.set(-9,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const grass=mat(0x6d8b55),grass2=mat(0x82985e),stone=mat(0x9c9784),wood=mat(0x68452d),red=mat(0x8c3026),gold=mat(0xe2bd6d),iron=mat(0x424a48),skin=mat(0xd5a77d),leaf=mat(0x426b43),leaf2=mat(0x66834a);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// Low-poly terrain patches and ancient road
+for(let i=0;i<38;i++){const x=(Math.random()-.5)*38,z=(Math.random()-.5)*38;if(Math.abs(x)<4&&Math.abs(z)<5)continue;const p=new THREE.Mesh(new THREE.CircleGeometry(.35+Math.random()*.7,6),i%2?grass2:grass);p.rotation.x=-Math.PI/2;p.position.set(x,.012,z);p.receiveShadow=true;scene.add(p)}
+const road=new THREE.Mesh(new THREE.PlaneGeometry(5,110),mat(0xb3a17d));road.rotation.x=-Math.PI/2;road.position.set(0,.025,0);road.receiveShadow=true;scene.add(road);for(let z=-52;z<53;z+=2.2){const peb=new THREE.Mesh(new THREE.CircleGeometry(.08,5),stone);peb.rotation.x=-Math.PI/2;peb.position.set((Math.random()-.5)*3,.04,z);scene.add(peb)}
+// Collisions simples et robustes pour le commandant : cercles (arbres/rochers)
+ // et rectangles (bâtiments/structures). Le décor reste statique.
+const colliders=[];
+function addCircleCollider(x,z,r){colliders.push({type:'circle',x,z,r})}
+function addRectCollider(x,z,hx,hz){colliders.push({type:'rect',x,z,hx,hz})}
+function box(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function tree(x,z,s=1){addCircleCollider(x,z,.62*s);const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,1.2,6),wood);trunk.position.y=.6;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.05-i*.18,1.55,7),i===1?leaf:leaf2);c.position.y=1.45+i*.72;c.castShadow=true;g.add(c)}scene.add(g)}
+for(let z=-19;z<=19;z+=4){tree(-8+(Math.random()-.5)*2,z,.85+Math.random()*.35);tree(8+(Math.random()-.5)*2,z,.85+Math.random()*.35)}for(let i=0;i<18;i++)tree((Math.random()-.5)*30,(Math.random()-.5)*34,.55+Math.random()*.35);
+// Roman camp: palisade, tent, watchtower and crates
+for(let x=-5;x<=5;x+=.55){addCircleCollider(x,-7,.22);box(scene,.22,1.35,.22,wood,x,.67,-7);box(scene,.23,.12,.24,gold,x,1.32,-7)}
+for(let z=-7;z<=-2;z+=.55){addCircleCollider(-5,z,.22);addCircleCollider(5,z,.22);box(scene,.22,1.35,.22,wood,-5,.67,z);box(scene,.22,1.35,.22,wood,5,.67,z)}
+addRectCollider(0,-4.3,1.65,1.55);const tent=new THREE.Group();tent.position.set(0,0,-4.3);const tentGeo=new THREE.ConeGeometry(2.1,2.5,4);const tentMesh=new THREE.Mesh(tentGeo,red);tentMesh.rotation.y=Math.PI/4;tentMesh.position.y=1.25;tentMesh.castShadow=true;tent.add(tentMesh);box(tent,.12,2.2,.12,wood,0,1.1,0);const banner=box(tent,.08,1.5,.75,gold,0,2.55,-.2);scene.add(tent);
+// Stone watchtower
+addRectCollider(-6.5,-6,1.15,1.15);const tower=new THREE.Group();tower.position.set(-6.5,0,-6);box(tower,1.8,3,1.8,stone,0,1.5,0);box(tower,2.3,.35,2.3,wood,0,3.1,0);for(let x=-.8;x<=.8;x+=.8)box(tower,.35,.8,.35,stone,x,3.65,0);scene.add(tower);
+// Gatehouse, standards and a second supply tent enrich the Roman camp
+box(scene,2.5,.28,.35,wood,0,1.55,-7.15);for(const x of [-1.15,1.15]){box(scene,.18,2.0,.22,gold,x,1,-7.15)}
+addCircleCollider(3.1,-4.2,1.15);const supplyTent=new THREE.Group();supplyTent.position.set(3.1,0,-4.2);const supplyRoof=new THREE.Mesh(new THREE.ConeGeometry(1.45,1.75,4),mat(0x9a7046));supplyRoof.rotation.y=Math.PI/4;supplyRoof.position.y=.88;supplyRoof.castShadow=true;supplyTent.add(supplyRoof);box(supplyTent,.09,1.5,.09,wood,0,.75,0);scene.add(supplyTent);
+for(const [x,z,c] of [[-3.6,-5.7,0x9b3028],[4.2,-6.1,0xd1ad60]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,3,6),wood);pole.position.set(x,1.5,z);pole.castShadow=true;scene.add(pole);const flag=new THREE.Mesh(new THREE.BoxGeometry(.75,.48,.06),mat(c));flag.position.set(x+.38,2.55,z);flag.castShadow=true;scene.add(flag)}
+for(let i=0;i<5;i++){const cx=6.2+(i%2)*.9,cz=-4+Math.floor(i/2)*1.0;addRectCollider(cx,cz,.48,.42);box(scene,.8,.65,.7,wood,cx,.33,cz)}
+// Commandant V31.3 : silhouette plus lisible, armure, cape, membres animés et insignes
+const hero=new THREE.Group();
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.43,.55,.92,8),red);body.position.y=1.28;body.castShadow=true;hero.add(body);
+const cuirass=new THREE.Mesh(new THREE.CylinderGeometry(.48,.55,.68,8),gold);cuirass.position.y=1.36;cuirass.castShadow=true;hero.add(cuirass);
+const belt=new THREE.Mesh(new THREE.TorusGeometry(.48,.075,6,12),iron);belt.rotation.x=Math.PI/2;belt.position.y=1.02;hero.add(belt);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.31,10,7),skin);head.position.y=2.05;head.castShadow=true;hero.add(head);
+const helmet=new THREE.Mesh(new THREE.SphereGeometry(.38,10,6,0,Math.PI*2,0,Math.PI/2),gold);helmet.position.y=2.17;hero.add(helmet);
+const brim=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.09,10),iron);brim.position.y=2.08;hero.add(brim);
+const crest=new THREE.Mesh(new THREE.BoxGeometry(.16,.78,.24),red);crest.position.set(0,2.54,0);hero.add(crest);
+// Cape flowing behind the commander
+const cape=new THREE.Mesh(new THREE.ConeGeometry(.58,1.05,5),red);cape.position.set(0,1.25,-.53);cape.rotation.x=-.22;cape.castShadow=true;hero.add(cape);
+// Shoulder guards and arms
+for(const side of [-1,1]){const pauldron=new THREE.Mesh(new THREE.SphereGeometry(.25,7,5),gold);pauldron.scale.set(1,.7,1);pauldron.position.set(side*.48,1.72,0);hero.add(pauldron)}
+const leftArm=new THREE.Group();leftArm.position.set(-.48,1.68,0);const armL=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.62,7),red);armL.position.y=-.28;leftArm.add(armL);hero.add(leftArm);
+const rightArm=new THREE.Group();rightArm.position.set(.48,1.68,0);const armR=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.62,7),red);armR.position.y=-.28;rightArm.add(armR);hero.add(rightArm);
+// Greaves and boots: separate pivots for a visible walking cycle
+const legs=[];for(const side of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.2,.88,0);const greave=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.68,7),iron);greave.position.y=-.34;leg.add(greave);const boot=new THREE.Mesh(new THREE.BoxGeometry(.32,.18,.48),wood);boot.position.set(0,-.68,.1);leg.add(boot);hero.add(leg);legs.push(leg)}
+// Shield with raised golden boss and rim
+const shieldGroup=new THREE.Group();shieldGroup.position.set(.68,1.35,.08);shieldGroup.rotation.x=Math.PI/2;const shield=new THREE.Mesh(new THREE.CylinderGeometry(.57,.57,.15,10),red);shield.castShadow=true;shieldGroup.add(shield);const shieldRim=new THREE.Mesh(new THREE.TorusGeometry(.52,.055,7,10),gold);shieldRim.position.y=.09;shieldGroup.add(shieldRim);const boss=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),gold);boss.position.y=.12;shieldGroup.add(boss);hero.add(shieldGroup);
+const swordGroup=new THREE.Group();swordGroup.position.set(-.68,1.25,.12);const blade=new THREE.Mesh(new THREE.BoxGeometry(.12,.78,.09),iron);blade.position.y=.38;swordGroup.add(blade);const guard=new THREE.Mesh(new THREE.BoxGeometry(.38,.09,.13),gold);guard.position.y=.05;swordGroup.add(guard);const grip=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.25,6),wood);grip.position.y=-.12;swordGroup.add(grip);hero.add(swordGroup);
+hero.position.set(0,0,2);scene.add(hero);
+const ring=new THREE.Mesh(new THREE.RingGeometry(.72,.84,32),gold);ring.rotation.x=-Math.PI/2;ring.position.y=.05;hero.add(ring);
+// Decorative stones, shrubs and small standards
+for(let i=0;i<22;i++){let x=(Math.random()-.5)*32,z=(Math.random()-.5)*32;if(Math.abs(x)<5&&Math.abs(z)<8)continue;const rockSize=.25+Math.random()*.4;addCircleCollider(x,z,rockSize*.9);const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rockSize,0),stone);rock.position.set(x,.22,z);rock.scale.y=.7;rock.castShadow=true;scene.add(rock)}
+// Buissons et troncs décoratifs : obstacles physiques pour le commandant.
+const bushMat=mat(0x45653a),bushLight=mat(0x71894a);
+for(let i=0;i<26;i++){
+  const x=(Math.random()-.5)*34,z=(Math.random()-.5)*34;
+  if(Math.abs(x)<6&&z>-9&&z<3)continue;
+  const r=.34+Math.random()*.18;addCircleCollider(x,z,r+.12);
+  const b=new THREE.Group();b.position.set(x,0,z);
+  for(let j=0;j<3;j++){const part=new THREE.Mesh(new THREE.IcosahedronGeometry(r*(.75+Math.random()*.25),0),j===1?bushLight:bushMat);part.position.set((j-1)*r*.45,r*.55,Math.sin(j*2)*r*.22);part.castShadow=true;b.add(part)}
+  scene.add(b);
+}
+for(const [x,z,rot] of [[-10,3,.4],[10,-1,-.3],[-11,-10,.2],[11,10,-.5]]){
+  addCircleCollider(x,z,.55);
+  const log=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,2.1,7),wood);
+  log.rotation.z=Math.PI/2;log.rotation.y=rot;log.position.set(x,.25,z);log.castShadow=true;scene.add(log);
+}
+
+// V31.6 — Monde agrandi : clairières, forêts, ruines et avant-postes explorables.
+const pathMat=mat(0xb7a783), dirtMat=mat(0x9a805b), mossMat=mat(0x536e43), ruinStone=mat(0xaaa18a), darkStone=mat(0x77786e), canvasMat=mat(0x8d3b2e);
+function pathStrip(x,z,w,d,rot=0){
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),pathMat);
+  p.rotation.x=-Math.PI/2;p.rotation.z=rot;p.position.set(x,.035,z);p.receiveShadow=true;scene.add(p);
+}
+pathStrip(0,30,4.2,70,0);
+pathStrip(18,-12,3.2,42,.72);
+pathStrip(-22,18,3.2,38,-.55);
+
+// Forest groves placed as recognizable clusters, with physical tree trunks.
+function grove(cx,cz,count,spread,scaleMin=.75,scaleMax=1.2){
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random())*spread;
+    const x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;
+    tree(x,z,scaleMin+Math.random()*(scaleMax-scaleMin));
+  }
+}
+grove(-27,-24,24,11,.75,1.25);
+grove(29,22,26,12,.8,1.3);
+grove(-38,34,20,10,.75,1.15);
+grove(39,-34,22,10,.8,1.2);
+
+// Ancient ruins in the eastern clearing: broken columns, fallen lintels and stone blocks.
+const ruins=new THREE.Group();ruins.position.set(25,0,-18);scene.add(ruins);
+function ruinColumn(x,z,h=2.8,broken=false){
+  addCircleCollider(25+x,-18+z,.48);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.34,.43,h,8),ruinStone);
+  shaft.position.set(x,h/2,z);shaft.castShadow=true;shaft.receiveShadow=true;ruins.add(shaft);
+  const cap=box(ruins,.95,.25,.95,ruinStone,x,h+.08,z);
+  if(broken){
+    const stump=new THREE.Mesh(new THREE.CylinderGeometry(.36,.43,.75,7),darkStone);
+    stump.position.set(x,.38,z);stump.castShadow=true;ruins.add(stump);
+  }
+}
+for(const [x,z,h,b] of [[-3,-2,3.2,false],[-.8,-2,2.1,true],[1.6,-2,3.4,false],[3.8,-2,1.2,true],[-3,2,1.5,true],[3.8,2,2.5,false]]){
+  ruinColumn(x,z,h,b);
+}
+addRectCollider(25,-18,4.7,3.2);
+box(ruins,7.8,.55,.55,ruinStone,.4,3.05,-2);
+box(ruins,3.4,.42,.55,darkStone,-1.7,.35,3.4).rotation.y=.38;
+for(let i=0;i<8;i++){
+  const x=22+Math.random()*7,z=-21+Math.random()*7;
+  const r=.35+Math.random()*.35;addCircleCollider(x,z,r);
+  const b=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),ruinStone);
+  b.position.set(x,r*.55,z);b.rotation.set(Math.random(),Math.random(),Math.random());b.castShadow=true;scene.add(b);
+}
+
+// Remote frontier outpost in the western clearing: palisade, watch platform and red standard.
+const outpost=new THREE.Group();outpost.position.set(-29,0,24);scene.add(outpost);
+addRectCollider(-29,24,4.4,3.8);
+for(let x=-4;x<=4.01;x+=.42){
+  addCircleCollider(-29+x,20,.2);addCircleCollider(-29+x,28,.2);
+  box(outpost,.18,1.65,.18,wood,x,.82,-4);box(outpost,.18,1.65,.18,wood,x,.82,4);
+}
+for(let z=-4;z<=4.01;z+=.42){
+  addCircleCollider(-33,z+24,.2);addCircleCollider(-25,z+24,.2);
+  box(outpost,.18,1.65,.18,wood,-4,.82,z);box(outpost,.18,1.65,.18,wood,4,.82,z);
+}
+const outTower=new THREE.Group();outTower.position.set(-31,0,22);
+box(outTower,1.6,2.6,1.6,stone,0,1.3,0);
+box(outTower,2.05,.3,2.05,wood,0,2.7,0);
+for(let x of [-.65,.65])box(outTower,.28,.7,.28,stone,x,3.15,0);
+scene.add(outTower);addRectCollider(-31,22,1.25,1.25);
+const outFlagPole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,3.4,6),wood);
+outFlagPole.position.set(-27.2,1.7,24);outFlagPole.castShadow=true;scene.add(outFlagPole);
+const outFlag=new THREE.Mesh(new THREE.BoxGeometry(.9,.55,.07),canvasMat);
+outFlag.position.set(-26.75,2.55,24);outFlag.castShadow=true;scene.add(outFlag);
+
+// Scattered frontier props and boulders make exploration less empty.
+for(let i=0;i<38;i++){
+  const x=(Math.random()-.5)*118,z=(Math.random()-.5)*118;
+  if(Math.abs(x)<11&&Math.abs(z)<12)continue;
+  if((x>18&&x<34&&z>-26&&z<-10)||(x>-37&&x<-21&&z>16&&z<32))continue;
+  const s=.22+Math.random()*.42;addCircleCollider(x,z,s+.12);
+  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),i%3===0?ruinStone:stone);
+  rock.position.set(x,s*.55,z);rock.scale.y=.7;rock.castShadow=true;scene.add(rock);
+}
+for(let i=0;i<34;i++){
+  const x=(Math.random()-.5)*120,z=(Math.random()-.5)*120;
+  if(Math.abs(x)<9&&Math.abs(z)<10)continue;
+  const s=.3+Math.random()*.22;addCircleCollider(x,z,s+.1);
+  const shrub=new THREE.Group();shrub.position.set(x,0,z);
+  for(let j=0;j<3;j++){
+    const leafMesh=new THREE.Mesh(new THREE.IcosahedronGeometry(s,0),j===1?bushLight:bushMat);
+    leafMesh.position.set((j-1)*s*.45,s*.55,0);leafMesh.castShadow=true;shrub.add(leafMesh);
+  }
+  scene.add(shrub);
+}
+
+// Low stone markers along the routes (solid obstacles, easy to walk around).
+for(const [x,z] of [[-3,17],[3,25],[15,-4],[20,-24],[-20,12],[-25,31]]){
+  addRectCollider(x,z,.45,.45);
+  box(scene,.8,.55,.8,ruinStone,x,.27,z);
+}
+
+
+// V31.7 — Densification visuelle : bosquets, buissons et repères de terrain supplémentaires.
+grove(-48,-12,28,12,.62,1.05);
+grove(48,5,26,12,.65,1.1);
+grove(-8,48,25,11,.65,1.08);
+grove(12,-48,24,10,.65,1.08);
+grove(-48,48,18,8,.6,.95);
+grove(48,-48,18,8,.6,.95);
+for(let i=0;i<55;i++){
+  const x=(Math.random()-.5)*126,z=(Math.random()-.5)*126;
+  // Preserve the camp, main roads, ruins and outpost clearings.
+  if(Math.abs(x)<12&&Math.abs(z)<13)continue;
+  if(Math.abs(x-25)<11&&Math.abs(z+18)<10)continue;
+  if(Math.abs(x+29)<11&&Math.abs(z-24)<10)continue;
+  const r=.24+Math.random()*.25;
+  const bush=new THREE.Group();bush.position.set(x,0,z);
+  for(let j=0;j<4;j++){
+    const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,0),j%2?leaf:leaf2);
+    m.position.set((Math.random()-.5)*r*1.5,r*(.5+Math.random()*.25),(Math.random()-.5)*r*1.5);
+    m.castShadow=true;bush.add(m);
+  }
+  scene.add(bush);
+}
+
+
+
+// V33 — Village, fermes, chemins secondaires et point d'eau.
+const villageStone=mat(0xb7aa8e), roofTerracotta=mat(0x984b35), plaster=mat(0xc9b78e);
+function villageHouse(x,z,rot=0,scale=1){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;g.scale.setScalar(scale);
+  box(g,3.2,2.1,2.7,plaster,0,1.05,0);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(2.35,1.25,4),roofTerracotta);
+  roof.rotation.y=Math.PI/4;roof.position.y=2.72;roof.castShadow=true;g.add(roof);
+  box(g,.62,1.2,.12,wood,0,.62,1.38);box(g,.48,.52,.1,iron,-.95,1.25,1.38);
+  scene.add(g);addRectCollider(x,z,1.85*scale,1.65*scale);
+}
+villageHouse(34,8,.18,1.05);villageHouse(42,13,-.25,.88);villageHouse(37,20,.48,.92);villageHouse(48,5,.12,.82);
+pathStrip(39,12,3.4,28,.32);pathStrip(31,17,3.0,24,-.75);
+
+// Stream, stepping stones and natural banks.
+const waterMat=new THREE.MeshStandardMaterial({color:0x4c8790,roughness:.24,metalness:.08,transparent:true,opacity:.88});
+const water=new THREE.Mesh(new THREE.PlaneGeometry(8,42),waterMat);
+water.rotation.x=-Math.PI/2;water.rotation.z=-.22;water.position.set(-43,.045,-7);scene.add(water);
+const bankMat=mat(0x8b9870);
+for(let i=0;i<18;i++){
+  const z=-27+i*2.25,x=-43+Math.sin(i*.65)*2.2;
+  const bank=new THREE.Mesh(new THREE.DodecahedronGeometry(.55+Math.random()*.35,0),bankMat);
+  bank.position.set(x+(i%2?4.7:-4.7),.22,z);bank.scale.y=.55;bank.castShadow=true;scene.add(bank);
+}
+for(let i=0;i<7;i++){
+  const x=-43+Math.sin(i*1.1)*1.6,z=-21+i*4.8;
+  const step=new THREE.Mesh(new THREE.DodecahedronGeometry(.55,0),ruinStone);
+  step.position.set(x,.22,z);step.scale.set(1.25,.5,.8);step.castShadow=true;scene.add(step);addCircleCollider(x,z,.55);
+}
+
+// Cultivated farm plot, crop rows, hay and orchard.
+const soilMat=mat(0x795b3e),cropMat=mat(0x9a9b50),hayMat=mat(0xc5a45d);
+const farm=new THREE.Group();farm.position.set(-43,0,42);scene.add(farm);
+const plot=new THREE.Mesh(new THREE.BoxGeometry(18,.08,13),soilMat);plot.position.y=.04;plot.receiveShadow=true;farm.add(plot);
+for(let row=-5;row<=5;row+=2)for(let col=-8;col<=8;col+=1.35){
+  const crop=new THREE.Mesh(new THREE.ConeGeometry(.16,.65,5),cropMat);
+  crop.position.set(col,.38,row);crop.rotation.z=.12;crop.castShadow=true;farm.add(crop);
+}
+for(const [x,z] of [[-8,-6.5],[8,-6.5],[-8,6.5],[8,6.5]]){addCircleCollider(-43+x,42+z,.35);box(farm,.22,.85,.22,wood,x,.42,z);}
+for(const [x,z] of [[-5,-8],[4,-8],[-5,8],[4,8]]){
+  const bale=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1.1,8),hayMat);
+  bale.rotation.z=Math.PI/2;bale.position.set(x,.55,z);bale.castShadow=true;farm.add(bale);
+}
+for(const [x,z] of [[-53,35],[-49,49],[-34,46],[-32,36]])tree(x,z,.72);
+
+// Civilians: small villagers wander around the settlement.
+function makeCivilian(tone,cloth){
+  const g=new THREE.Group(),robe=mat(cloth),face=mat(tone),brown=mat(0x4c392b);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.29,.38,.9,7),robe);torso.position.y=1.02;torso.castShadow=true;g.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),face);head.position.y=1.68;g.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.23,8,5),brown);hair.position.set(0,1.78,-.035);g.add(hair);
+  const legs=[];for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,.55,6),brown);leg.position.set(side*.14,.38,0);g.add(leg);legs.push(leg);}
+  g.userData.legs=legs;return g;
+}
+const villagers=[];
+for(const [x,z,phase,range] of [[32,4,.2,2.0],[40,18,1.4,1.8],[45,9,2.8,1.5],[35,24,4.1,1.4]]){
+  const v=makeCivilian(0xc9946c,0x92704a);v.position.set(x,0,z);scene.add(v);villagers.push({mesh:v,x,z,phase,range});
+}
+
+// Sheep and goats around the farm.
+const animals=[];
+function makeAnimal(x,z,coat,kind=0){
+  const g=new THREE.Group(),fur=mat(coat),dark=mat(0x51483b);
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.48,9,7),fur);body.scale.set(1.25,.82,.78);body.position.y=.62;body.castShadow=true;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.25,8,6),fur);head.position.set(.48,.72,.05);g.add(head);
+  for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.065,.075,.42,5),dark);leg.position.set(side*.25,.24,side*.18);g.add(leg);}
+  if(kind===1)for(const side of [-1,1]){const horn=new THREE.Mesh(new THREE.ConeGeometry(.075,.35,5),hayMat);horn.position.set(.47,.99,side*.17);horn.rotation.z=-.45;g.add(horn);}
+  g.position.set(x,0,z);scene.add(g);animals.push({mesh:g,x,z,phase:animals.length*1.9});
+}
+makeAnimal(-48,39,0xe2d9c4);makeAnimal(-46,44,0xd1c4aa,1);makeAnimal(-38,45,0xe2d9c4);makeAnimal(-51,47,0xb7a58a,1);
+
+// Village well and camp details.
+const well=new THREE.Group();well.position.set(31,0,15);
+const wellBase=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.15,.75,10),villageStone);wellBase.position.y=.38;well.add(wellBase);
+const wellTop=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.08,10),waterMat);wellTop.position.y=.78;well.add(wellTop);
+for(const x of [-.8,.8])box(well,.12,1.55,.12,wood,x,1.45,0);
+box(well,1.9,.12,.12,wood,0,2.2,0);scene.add(well);addCircleCollider(31,15,1.2);
+const fire=new THREE.PointLight(0xff9a48,1.4,7);fire.position.set(-2,.8,-1);scene.add(fire);
+const hearth=new THREE.Mesh(new THREE.CircleGeometry(.75,9),darkStone);hearth.rotation.x=-Math.PI/2;hearth.position.set(-2,.06,-1);scene.add(hearth);
+
+// Rocky ridge and cypress grove in the northern frontier.
+for(let i=0;i<14;i++){
+  const x=48+(Math.random()-.5)*17,z=-45+(Math.random()-.5)*20;
+  const ridge=new THREE.Mesh(new THREE.DodecahedronGeometry(1.1+Math.random()*1.5,0),i%2?darkStone:ruinStone);
+  ridge.position.set(x,.55,z);ridge.scale.y=.7;ridge.castShadow=true;scene.add(ridge);addCircleCollider(x,z,1.0);
+}
+for(let i=0;i<12;i++)tree(48+(Math.random()-.5)*15,-48+(Math.random()-.5)*15,.75+Math.random()*.35);
+
+// V34.1 — Monde densifié : lieux secondaires, végétation variée et micro-décors.
+ // Les unités restent des patrouilles visuelles : le combat et le recrutement viendront ensuite.
+function makeInfantry(mainColor,metalColor,withShield=true){
+  const g=new THREE.Group();
+  const tunic=mat(mainColor),metal=mat(metalColor),leather=mat(0x59402b);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.78,8),tunic);
+  torso.position.y=1.18;torso.castShadow=true;g.add(torso);
+  const cuirass=new THREE.Mesh(new THREE.CylinderGeometry(.37,.41,.42,8),metal);
+  cuirass.position.y=1.35;cuirass.castShadow=true;g.add(cuirass);
+  const headUnit=new THREE.Mesh(new THREE.SphereGeometry(.24,9,7),skin);
+  headUnit.position.y=1.82;headUnit.castShadow=true;g.add(headUnit);
+  const helmetUnit=new THREE.Mesh(new THREE.SphereGeometry(.29,9,6,0,Math.PI*2,0,Math.PI/2),metal);
+  helmetUnit.position.y=1.94;g.add(helmetUnit);
+  const crestUnit=new THREE.Mesh(new THREE.BoxGeometry(.11,.42,.16),mainColor===0x8c3026?red:mat(0x343b3c));
+  crestUnit.position.set(0,2.18,0);g.add(crestUnit);
+  const unitLegs=[],unitArms=[];
+  for(const side of [-1,1]){
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.62,6),leather);
+    leg.position.set(side*.17,.48,0);leg.castShadow=true;g.add(leg);unitLegs.push(leg);
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,.55,6),tunic);
+    arm.position.set(side*.43,1.22,0);arm.rotation.z=side*.18;g.add(arm);unitArms.push(arm);
+  }
+  g.userData.animParts={legs:unitLegs,arms:unitArms};
+  if(withShield){
+    const sh=new THREE.Mesh(new THREE.BoxGeometry(.62,.86,.12),tunic);
+    sh.position.set(.48,1.05,.08);sh.castShadow=true;g.add(sh);
+    const bossUnit=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),metal);
+    bossUnit.position.set(.48,1.05,.16);g.add(bossUnit);
+  }
+  const sword=new THREE.Mesh(new THREE.BoxGeometry(.09,.65,.07),metal);
+  sword.position.set(-.48,1.02,.08);sword.rotation.z=-.12;g.add(sword);
+  return g;
+}
+const alliedUnits=[];
+for(const [x,z,rot] of [[-2.7,4.7,.25],[0,5.4,0],[2.7,4.7,-.25],[-4.8,1.5,.4],[4.8,1.5,-.4]]){
+  const unit=makeInfantry(0x8c3026,0xe0b968,true);
+  unit.position.set(x,0,z);unit.rotation.y=rot;scene.add(unit);
+  const collider={type:'circle',x,z,r:.58};colliders.push(collider);
+  alliedUnits.push({mesh:unit,homeX:x,homeZ:z,phase:alliedUnits.length*1.7,radius:alliedUnits.length<3?1.15:.55,speed:.34,collider});
+}
+// A small hostile patrol near the distant ruins, visually distinct in dark iron and muted red.
+const enemyUnits=[];
+for(const [x,z,rot] of [[28,-29,Math.PI],[31,-27,Math.PI-.25],[25,-30,Math.PI+.2]]){
+  const enemy=makeInfantry(0x4c3430,0x59615e,false);
+  enemy.position.set(x,0,z);enemy.rotation.y=rot;scene.add(enemy);
+  const collider={type:'circle',x,z,r:.58};colliders.push(collider);
+  enemyUnits.push({mesh:enemy,homeX:x,homeZ:z,phase:enemyUnits.length*2.1,radius:1.55,speed:.48,collider});
+}
+
+
+// V34.1 — Densification de la carte : nouveaux lieux, micro-décors et transitions.
+const detailWood=mat(0x765034), detailStone=mat(0x8e8978), detailRoof=mat(0x76503a);
+const shrubA=mat(0x3e6039), shrubB=mat(0x71834a), flowerA=mat(0xc5a45f), flowerB=mat(0x9b5544);
+
+// Petit sanctuaire rural à l'ouest : autel, colonnes et stèle.
+const shrine=new THREE.Group();shrine.position.set(-34,0,-12);scene.add(shrine);
+addRectCollider(-34,-12,2.2,1.8);
+box(shrine,4.4,.45,3.6,detailStone,0,.25,0);
+for(const [x,z] of [[-1.65,-1.2],[1.65,-1.2],[-1.65,1.2],[1.65,1.2]]){
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(.22,.27,2.25,7),detailStone);
+  col.position.set(x,1.35,z);col.castShadow=true;shrine.add(col);
+}
+box(shrine,4.7,.35,3.9,detailStone,0,2.55,0);
+box(shrine,1.1,1.4,.35,detailRoof,0,1.15,1.82);
+
+// Petite carrière et tas de pierres au sud-est.
+const quarry=new THREE.Group();quarry.position.set(39,0,39);scene.add(quarry);
+for(let i=0;i<17;i++){
+  const x=(Math.random()-.5)*12,z=(Math.random()-.5)*9,r=.45+Math.random()*.85;
+  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),i%3?detailStone:darkStone);
+  rock.position.set(x,r*.55,z);rock.scale.y=.65;rock.castShadow=true;quarry.add(rock);
+  addCircleCollider(39+x,39+z,r*.72);
+}
+for(const [x,z] of [[-5,-4],[5,-4],[-5,4],[5,4]])box(quarry,.16,1.25,.16,detailWood,x,.62,z);
+
+// Avant-poste de guet au nord, distinct du camp principal.
+const watchPost=new THREE.Group();watchPost.position.set(-3,0,-43);scene.add(watchPost);
+addRectCollider(-3,-43,1.65,1.65);
+box(watchPost,2.6,3.1,2.6,detailWood,0,1.55,0);
+box(watchPost,3.6,.3,3.6,detailWood,0,3.2,0);
+for(const x of [-1.25,1.25])for(const z of [-1.25,1.25])box(watchPost,.2,1.15,.2,detailWood,x,3.85,z);
+const watchRoof=new THREE.Mesh(new THREE.ConeGeometry(2.55,1.5,4),red);
+watchRoof.rotation.y=Math.PI/4;watchRoof.position.y=4.75;watchRoof.castShadow=true;watchPost.add(watchRoof);
+const watchFlag=box(watchPost,.08,1.5,.75,gold,1.85,4.25,0);
+
+// Marché de village : étals, paniers et amphores.
+function marketStall(x,z,cloth){
+  const g=new THREE.Group();g.position.set(x,0,z);
+  for(const dx of [-.9,.9])for(const dz of [-.55,.55])box(g,.12,1.65,.12,detailWood,dx,.82,dz);
+  box(g,2.1,.14,1.45,detailWood,0,1.15,0);
+  const canopy=new THREE.Mesh(new THREE.BoxGeometry(2.35,.13,1.7),mat(cloth));
+  canopy.position.y=2.05;canopy.castShadow=true;g.add(canopy);
+  for(let i=0;i<4;i++){
+    const basket=new THREE.Mesh(new THREE.CylinderGeometry(.22,.27,.25,7),mat(i%2?0x9c7445:0xb38b55));
+    basket.position.set(-.65+i*.43,1.34,.12);g.add(basket);
+  }
+  scene.add(g);addRectCollider(x,z,1.2,.9);
+}
+marketStall(44,17,0x9a4935);marketStall(35,25,0x8c7848);
+
+// Murets et clôtures de ferme pour donner une structure lisible aux parcelles.
+function lowFence(x1,z1,x2,z2,steps=8){
+  for(let i=0;i<=steps;i++){
+    const t=i/steps,x=x1+(x2-x1)*t,z=z1+(z2-z1)*t;
+    box(scene,.16,.72,.16,detailWood,x,.36,z);
+    if(i<steps){
+      const nx=x1+(x2-x1)*(i+1)/steps,nz=z1+(z2-z1)*(i+1)/steps;
+      const rail=box(scene,Math.hypot(nx-x, nz-z)+.08,.12,.12,detailWood,(x+nx)/2,.58,(z+nz)/2);
+      rail.rotation.y=-Math.atan2(nz-z,nx-x);
+    }
+  }
+}
+lowFence(-55,30,-32,30,10);lowFence(-55,30,-55,54,9);lowFence(-32,30,-32,54,9);
+
+// Bosquets, herbes hautes et fleurs : placés en poches pour garder des passages.
+function detailBush(x,z,s=1,flower=false){
+  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
+  for(let i=0;i<5;i++){
+    const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.28+Math.random()*.18,0),i%2?shrubA:shrubB);
+    m.position.set((Math.random()-.5)*.65,.35+Math.random()*.2,(Math.random()-.5)*.65);m.castShadow=true;g.add(m);
+  }
+  if(flower)for(let i=0;i<3;i++){
+    const f=new THREE.Mesh(new THREE.SphereGeometry(.09,5,4),i%2?flowerA:flowerB);
+    f.position.set((Math.random()-.5)*.5,.68,(Math.random()-.5)*.5);g.add(f);
+  }
+  scene.add(g);
+}
+const detailPatches=[[-47,-32,18,8],[-46,12,16,7],[-14,43,17,7],[17,45,17,7],[48,-8,14,7],[49,29,13,6],[-8,-49,14,6]];
+for(const [cx,cz,count,spread] of detailPatches){
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*spread;
+    detailBush(cx+Math.cos(a)*r,cz+Math.sin(a)*r,.75+Math.random()*.65,i%4===0);
+  }
+}
+
+// Rochers isolés, souches, troncs tombés et herbes pour casser les répétitions.
+for(let i=0;i<46;i++){
+  const x=(Math.random()-.5)*132,z=(Math.random()-.5)*132;
+  if(Math.abs(x)<13&&Math.abs(z)<14)continue;
+  if(x>26&&x<51&&z>0&&z<29)continue; // village
+  if(x<-56||x>56||z<-56||z>56)continue;
+  const r=.18+Math.random()*.38;
+  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),i%3?stone:darkStone);
+  rock.position.set(x,r*.55,z);rock.scale.y=.65;rock.castShadow=true;scene.add(rock);
+}
+for(let i=0;i<20;i++){
+  const x=(Math.random()-.5)*120,z=(Math.random()-.5)*120;
+  if(Math.abs(x)<14&&Math.abs(z)<14)continue;
+  const stump=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,.35,6),wood);
+  stump.position.set(x,.17,z);stump.castShadow=true;scene.add(stump);
+}
+
+// Verger au sud-ouest du village : arbres espacés et petites barrières.
+for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+  const x=18+col*4.2,z=31+row*4.5;
+  tree(x,z,.62);
+  const fruit=new THREE.Mesh(new THREE.SphereGeometry(.12,6,5),col%2?flowerA:flowerB);
+  fruit.position.set(x+.35,1.45,z+.2);scene.add(fruit);
+}
+
+// Bornes de route et lanternes à proximité des croisements.
+for(const [x,z] of [[0,18],[0,38],[17,-12],[-22,18],[-22,34],[34,8],[39,28]]){
+  const marker=new THREE.Group();marker.position.set(x,0,z);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.35,.42,.55,6),detailStone);base.position.y=.28;marker.add(base);
+  const top=new THREE.Mesh(new THREE.ConeGeometry(.23,.48,5),gold);top.position.y=.78;marker.add(top);
+  scene.add(marker);addCircleCollider(x,z,.42);
+}
+
+// Mini-carte : nouveaux points d'intérêt.
+
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let vx=0,vy=0,drag=null;const joy=document.querySelector('#joy'),stick=document.querySelector('#stick');
+joy.addEventListener('pointerdown',e=>{e.preventDefault();drag=e.pointerId;joy.setPointerCapture(drag);moveJoy(e)});
+joy.addEventListener('pointermove',e=>{if(drag===e.pointerId){e.preventDefault();moveJoy(e)}});
+function moveJoy(e){
+  const r=joy.getBoundingClientRect();
+  const dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
+  const m=Math.hypot(dx,dy)||1,travel=46,dead=6;
+  vx=m>dead?dx/m:0;vy=m>dead?dy/m:0;
+  const knob=Math.min(travel,Math.max(0,m-dead));
+  stick.style.transform=`translate(${dx/m*knob}px,${dy/m*knob}px)`;
+}
+function stopJoy(){drag=null;vx=vy=0;stick.style.transform='translate(0,0)'}
+joy.addEventListener('pointerup',stopJoy);joy.addEventListener('pointercancel',stopJoy);joy.addEventListener('lostpointercapture',()=>{if(drag!==null)stopJoy()});
+
+document.querySelector('#center').addEventListener('click',()=>{hero.position.set(0,0,2)});
+const mapCanvas=document.querySelector('#map'),mapCtx=mapCanvas.getContext('2d');let mapTick=0;
+function drawMiniMap(){
+  const c=mapCtx,w=mapCanvas.width,h=mapCanvas.height,scale=w/140;
+  c.clearRect(0,0,w,h);c.fillStyle='#536b43';c.fillRect(0,0,w,h);
+  const px=x=>(x+70)*scale,py=z=>(z+70)*scale;
+  // Main tracks
+  c.strokeStyle='#b9a47a';c.lineWidth=5*scale;c.lineCap='round';
+  c.beginPath();c.moveTo(px(0),py(-60));c.lineTo(px(0),py(45));c.stroke();
+  c.beginPath();c.moveTo(px(18),py(-34));c.lineTo(px(-12),py(8));c.stroke();
+  c.beginPath();c.moveTo(px(-22),py(0));c.lineTo(px(-22),py(38));c.stroke();
+  // Tree/obstacle dots from the actual collision registry.
+  for(const ob of colliders){
+    if(ob.type==='circle'&&ob.r>.45){
+      c.fillStyle=ob.r>.85?'#294b32':'#42643b';
+      c.beginPath();c.arc(px(ob.x),py(ob.z),Math.max(1.7,ob.r*scale*.75),0,Math.PI*2);c.fill();
+    }
+  }
+  // Landmarks
+  c.fillStyle='#d9c79a';c.fillRect(px(-5),py(-8),10*scale,6*scale); // main camp
+  c.fillStyle='#d6c6a0';c.fillRect(px(21),py(-22),8*scale,8*scale); // ruins
+  c.fillStyle='#a64b37';c.fillRect(px(-33),py(20),8*scale,8*scale); // outpost
+  c.fillStyle='#d9b879';c.fillRect(px(33),py(4),17*scale,19*scale); // village
+  c.fillStyle='#8c754a';c.fillRect(px(-52),py(33),18*scale,18*scale); // farm
+  c.fillStyle='#4b91a0';c.beginPath();c.moveTo(px(-43),py(-28));c.lineTo(px(-43),py(14));c.stroke();
+  // Patrouilles : rouge pour les ennemis, or pour les légionnaires.
+  for(const u of alliedUnits){c.fillStyle='#f0c96b';c.beginPath();c.arc(px(u.mesh.position.x),py(u.mesh.position.z),4.2,0,Math.PI*2);c.fill();}
+  for(const u of enemyUnits){c.fillStyle='#e65b4c';c.beginPath();c.arc(px(u.mesh.position.x),py(u.mesh.position.z),4.8,0,Math.PI*2);c.fill();}
+  for(const v of villagers){c.fillStyle='#d6d1bc';c.fillRect(px(v.mesh.position.x)-2,py(v.mesh.position.z)-2,4,4);}
+  for(const a of animals){c.fillStyle='#e5dfc9';c.fillRect(px(a.mesh.position.x)-2,py(a.mesh.position.z)-2,4,4);}
+  // Player marker and facing direction
+  const hx=px(hero.position.x),hy=py(hero.position.z);
+  c.fillStyle='#f4d47d';c.strokeStyle='#1b2119';c.lineWidth=3;
+  c.beginPath();c.arc(hx,hy,7,0,Math.PI*2);c.fill();c.stroke();
+  c.strokeStyle='#fff0bf';c.lineWidth=3;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+Math.sin(hero.rotation.y)*13,hy+Math.cos(hero.rotation.y)*13);c.stroke();
+  c.strokeStyle='#e7d29a';c.lineWidth=3;c.strokeRect(1.5,1.5,w-3,h-3);
+}
+drawMiniMap();
+const clock=new THREE.Clock();let walk=0,unitClock=0;
+function updatePatrol(group,dt,t){
+  for(const u of group){
+    const a=t*u.speed+u.phase;
+    const nx=u.homeX+Math.cos(a)*u.radius;
+    const nz=u.homeZ+Math.sin(a)*u.radius*.72;
+    const old=u.mesh.position.clone();
+    u.mesh.position.x=nx;u.mesh.position.z=nz;
+    u.mesh.rotation.y=Math.atan2(nx-old.x,nz-old.z);
+    const gait=Math.sin(a*2.2)*.22;
+    const parts=u.mesh.userData.animParts;
+    parts.legs[0].rotation.x=gait;parts.legs[1].rotation.x=-gait;
+    parts.arms[0].rotation.x=-gait*.55;parts.arms[1].rotation.x=gait*.55;
+    parts.arms[0].rotation.z=-.18;parts.arms[1].rotation.z=.18;
+    u.mesh.position.y=.018+Math.abs(Math.sin(a*2.2))*.018;
+    u.collider.x=nx;u.collider.z=nz;
+  }
+}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);unitClock+=dt;updatePatrol(alliedUnits,dt,unitClock);updatePatrol(enemyUnits,dt,unitClock);
+  for(const v of villagers){const a=unitClock*.28+v.phase;v.mesh.position.x=v.x+Math.cos(a)*v.range;v.mesh.position.z=v.z+Math.sin(a)*v.range*.55;v.mesh.rotation.y=Math.atan2(-Math.sin(a),Math.cos(a));const gait=Math.sin(a*2.8)*.16;v.mesh.userData.legs[0].rotation.x=gait;v.mesh.userData.legs[1].rotation.x=-gait;}
+  for(const a of animals){a.mesh.position.y=.025+Math.sin(unitClock*1.6+a.phase)*.025;a.mesh.rotation.y=Math.sin(unitClock*.35+a.phase)*.22;}
+  fire.intensity=1.2+Math.sin(unitClock*7)*.25;
+  let x=vx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),z=vy+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(x,z);if(len>1){x/=len;z/=len}if(len>.05){
+  const speed=8.0, radius=.46;
+  // Teste la position du disque de collision du commandant contre chaque obstacle.
+  function blocked(px,pz){
+    for(const c of colliders){
+      if(c.type==='circle'){
+        const dx=px-c.x,dz=pz-c.z,rr=radius+c.r;
+        if(dx*dx+dz*dz<rr*rr)return true;
+      }else{
+        const qx=Math.max(c.x-c.hx,Math.min(px,c.x+c.hx));
+        const qz=Math.max(c.z-c.hz,Math.min(pz,c.z+c.hz));
+        const dx=px-qx,dz=pz-qz;
+        if(dx*dx+dz*dz<radius*radius)return true;
+      }
+    }
+    return false;
+  }
+  // Sous-pas : évite de traverser un obstacle quand le déplacement est rapide ou l'image saccade.
+  const moveX=x*speed*dt, moveZ=z*speed*dt;
+  const steps=Math.max(1,Math.ceil(Math.hypot(moveX,moveZ)/.12));
+  const stepX=moveX/steps,stepZ=moveZ/steps;
+  for(let i=0;i<steps;i++){
+    const tryX=THREE.MathUtils.clamp(hero.position.x+stepX,-66,66);
+    const tryZ=THREE.MathUtils.clamp(hero.position.z+stepZ,-66,66);
+    // Priorité à l'axe dominant, puis tentative sur l'autre axe : glissement naturel le long des murs.
+    if(Math.abs(stepX)>=Math.abs(stepZ)){
+      if(!blocked(tryX,hero.position.z))hero.position.x=tryX;
+      if(!blocked(hero.position.x,tryZ))hero.position.z=tryZ;
+    }else{
+      if(!blocked(hero.position.x,tryZ))hero.position.z=tryZ;
+      if(!blocked(tryX,hero.position.z))hero.position.x=tryX;
+    }
+  }
+  hero.rotation.y=Math.atan2(x,z);
+  walk+=dt*15;
+  hero.position.y=Math.abs(Math.sin(walk))*.045;
+  const gait=Math.sin(walk)*.5;
+  legs[0].rotation.x=THREE.MathUtils.damp(legs[0].rotation.x,gait,18,dt);
+  legs[1].rotation.x=THREE.MathUtils.damp(legs[1].rotation.x,-gait,18,dt);
+  leftArm.rotation.x=THREE.MathUtils.damp(leftArm.rotation.x,-gait*.68,16,dt);
+  rightArm.rotation.x=THREE.MathUtils.damp(rightArm.rotation.x,gait*.68,16,dt);
+}else{hero.position.y=0;legs[0].rotation.x=THREE.MathUtils.damp(legs[0].rotation.x,0,14,dt);legs[1].rotation.x=THREE.MathUtils.damp(legs[1].rotation.x,0,14,dt);leftArm.rotation.x=THREE.MathUtils.damp(leftArm.rotation.x,0,14,dt);rightArm.rotation.x=THREE.MathUtils.damp(rightArm.rotation.x,0,14,dt)}camera.position.lerp(new THREE.Vector3(hero.position.x+10,hero.position.y+14,hero.position.z+13),1-Math.pow(.001,dt));camera.lookAt(hero.position.x,0,hero.position.z);document.querySelector('#pos').textContent=`POSITION ${hero.position.x.toFixed(0)} · ${hero.position.z.toFixed(0)}`;mapTick+=dt;if(mapTick>.12){drawMiniMap();mapTick=0}renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+</script></body></html>
