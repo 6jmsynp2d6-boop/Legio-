@@ -1,9 +1,0 @@
-LEGIO V28
-
-- Or de réserve conservé entre les régions et dépensé au camp.
-- Or de bataille remis à zéro au départ de chaque nouvelle région.
-- Après chaque boss de vague 5 : retour au camp et +100 or de réserve (bonus Trésorerie inclus).
-- Nouvelle région : armée réinitialisée à 6 fantassins ; les autres unités doivent être recrutées à nouveau.
-- Bâtiments, compétences, équipement et progression du commandant conservés.
-
-Publication : remplacer les fichiers du dépôt GitHub par ceux de cette archive puis valider les changements.
