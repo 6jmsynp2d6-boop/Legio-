@@ -1,0 +1,7 @@
+LEGIO V03.10 — SONS DE COMBAT IMMERSIFS
+
+- Sons de combat retravaillés : impacts métalliques, chocs lourds et sons de boss plus organiques.
+- Sons de soins et tirs ajustés.
+- Musique, options, codex et verrouillage définitif de la classe conservés depuis V03.9.
+- Remplacer les six fichiers à la racine du dépôt GitHub Pages.
+- Correctif : l’ouverture du menu principal, des options et du codex met la partie en pause.
