@@ -1,0 +1,12 @@
+LEGIO V02.1 — CORRECTIFS FRONTIÈRES EN GUERRE
+
+Installation : décompresser puis remplacer les fichiers à la racine du dépôt GitHub. Republier et recharger Safari. Vérifier le pied de page LEGIO V02.1.
+
+Correctifs :
+- Introduction garantie d'un médic ennemi à partir de la vague 3 et d'un assassin ennemi à partir de la vague 4.
+- Silhouettes et insignes distincts pour reconnaître les médics et assassins.
+- Les améliorations temporaires de bataille (dégâts, armure, butin, effectif max) repartent au niveau 0 à chaque nouvelle région.
+- Les améliorations permanentes du camp, l'arbre de compétences, les bâtiments, l'équipement et la progression du commandant sont conservés.
+- Cache navigateur renouvelé.
+
+Tous les systèmes et contenus de LEGIO V01/V02 sont conservés.
