@@ -1,0 +1,7 @@
+LEGIO V01 — Correctif prix Lancier / Médecin
+
+Le prix augmente maintenant avec l'effectif TOTAL de la légion :
+- Lancier : 42 + 2 pièces par soldat déjà présent.
+- Médecin : 50 + 2 pièces par soldat déjà présent.
+
+Le même calcul est utilisé pour le prix affiché et le débit à l'achat. Après chaque recrutement, ui() actualise les deux prix.
