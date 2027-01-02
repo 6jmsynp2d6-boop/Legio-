@@ -1,9 +1,0 @@
-LEGIO V03.4 — PROGRESSION PLUS DOUCE
-
-Installation : remplacer les fichiers à la racine du dépôt GitHub Pages.
-Cette version conserve les systèmes de jeu précédents et réduit la hausse de difficulté entre les cartes :
-- bonus de points de vie ennemis par carte réduit de 18 % à 6 % ;
-- bonus de dégâts ennemis par carte réduit de 12 % à 4 % ;
-- progression de vitesse ennemie par carte réduite.
-
-Cache service worker renouvelé pour forcer la mise à jour.
