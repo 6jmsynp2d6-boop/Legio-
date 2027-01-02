@@ -1,5 +1,0 @@
-LEGIO V32 — AFFICHAGE MOBILE
-
-Archive aplatie : tous les fichiers sont directement a la racine du depot GitHub Pages.
-Remplacer les fichiers correspondants, effectuer un commit, puis attendre le deploiement vert.
-La V32 reprend le jeu V31 et corrige le retour a la ligne des ressources et l organisation de l en-tete sur petit ecran.
