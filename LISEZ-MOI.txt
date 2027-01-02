@@ -1,0 +1,15 @@
+LEGIO V03.21 — ARCHITECTURE RÉGIONALE
+
+Base : V03.20 FORTS & AVANT-POSTES.
+
+V03.21 — Adaptation visuelle des fortifications aux cinq régions :
+- Plaines : forts de pierre claire, tours et détails de bois.
+- Forêt ancienne : fortifications en bois sombre, renforts et végétation.
+- Ruines impériales : maçonnerie claire, assises de marbre et colonnes brisées.
+- Terres volcaniques : basalte sombre, fissures et accents de lave.
+- Frontière gelée : pierre froide, couvertures de neige et détails glacés.
+- Avant-postes régionaux : tours, palissades et postes de commandement dont matériaux, couleurs et détails changent selon la région.
+
+Les positions, objectifs, captures, dégâts, récompenses, combats, unités, économie, progression, sauvegardes et audio ne sont pas volontairement modifiés.
+
+Installation : remplacer les fichiers du dépôt GitHub Pages par ceux du ZIP. Sur iPhone, actualiser ensuite la page ou fermer/réouvrir le jeu pour charger la nouvelle version.
