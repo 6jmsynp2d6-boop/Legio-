@@ -1,9 +1,0 @@
-LEGIO V03.11 — MENU ET PAUSE AUTOMATIQUE
-
-- Le jeu se met automatiquement en pause lorsque le menu principal est ouvert.
-- Reprendre ou Nouvelle partie ferme le menu et relance le jeu (sauf au camp, qui reste en pause).
-- Bouton Pause supprimé de l’interface en jeu.
-- Bouton Menu conservé.
-- Musique, sons immersifs, options, codex et verrouillage définitif de la classe conservés.
-
-Installation : remplacer les six fichiers à la racine du dépôt GitHub Pages.
