@@ -1,0 +1,9 @@
+LEGIO V03.9 — CLASSE DÉFINITIVE
+
+- Le choix du commandant se fait une seule fois, au début d'une nouvelle partie.
+- La classe choisie est enregistrée dans la sauvegarde.
+- Reprendre, revenir au menu ou relancer le jeu ne rouvre plus le choix de classe.
+- Une nouvelle partie réinitialise le choix et permet de sélectionner une autre classe.
+- Audio, options, codex et fonctionnalités antérieures conservés.
+
+Remplacer les six fichiers à la racine du dépôt GitHub Pages.
