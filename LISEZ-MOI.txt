@@ -1,9 +1,0 @@
-LEGIO V03.14 — MENU RÉACTIF
-
-Correctif :
-- Les actions du menu sont enregistrées dès le début du script, avant le chargement de la sauvegarde et l'actualisation de l'interface.
-- Un seul gestionnaire délégué pilote Nouvelle partie, Reprendre, Options et Codex.
-- Les boutons ont une priorité tactile et d'affichage renforcée sur mobile.
-- Les changements de reprise/sauvegarde de V03.12 et les fonctionnalités audio/classe sont conservés.
-
-Installation : remplacer les 6 fichiers à la racine du dépôt GitHub Pages.
