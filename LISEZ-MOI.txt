@@ -1,9 +1,0 @@
-LEGIO V03.6 — MENU PRINCIPAL
-
-- Menu d'accueil classique au lancement.
-- Nouvelle partie : réinitialise la campagne après confirmation si une sauvegarde existe.
-- Reprendre : charge la campagne sauvegardée.
-- Options et Codex : entrées de menu prévues, contenus à développer ultérieurement.
-- Sauvegarde V03.5 conservée et reprise via le bouton Reprendre.
-
-Installation : remplacer les 6 fichiers à la racine du dépôt GitHub Pages.
