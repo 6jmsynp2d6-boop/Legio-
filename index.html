@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#171d16">
+<meta name="legio-build" content="LEGIO-V0310-20270102">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>LEGIO V03.10 — Sons de combat immersifs</title>
+<style>
+:root{--bg:#171d16;--panel:#252d21;--gold:#c8a665;--cream:#f1e4c4;--muted:#b9b08f}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--cream);font-family:system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);touch-action:pan-y}
+.app{width:min(100%,760px);margin:auto;padding:10px 12px 18px;display:grid;gap:9px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(145deg,#293123,#20271e);border:1.5px solid var(--gold);border-radius:16px;padding:12px 14px;box-shadow:0 5px 16px #0005}
+.brand{font-size:clamp(23px,6vw,34px);font-weight:950;letter-spacing:4px;color:#e5c27c}.sub{font-size:11px;letter-spacing:.7px;color:var(--muted)}
+.stats{font-weight:800;font-size:clamp(14px,3.8vw,18px);margin-top:4px;white-space:nowrap}.right{text-align:right;min-width:110px}.level{font-weight:900;font-size:18px}.xpbar{height:8px;background:#46513d;border-radius:20px;overflow:hidden;margin:5px 0}.xpbar span{display:block;height:100%;background:#dfbd72;width:0}.meta{font-size:12px;color:var(--muted)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:.82;background:#506344;border:2px solid #b98a55;border-radius:13px;touch-action:none;box-shadow:inset 0 0 65px #08090dcc,0 0 0 3px #241b18,0 12px 30px #000b;image-rendering:pixelated;filter:saturate(.88) contrast(1.08)}
+.panel{background:linear-gradient(145deg,#302522,#17191b);border:1.5px solid #a87d4d;border-radius:15px;padding:10px}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+button{border:1.5px solid #a87d4d;background:linear-gradient(145deg,#49332b,#252326);color:#f1dfb1;border-radius:12px;padding:10px 6px;font-weight:850;font-size:clamp(12px,3.4vw,15px);min-height:53px;box-shadow:0 3px 0 #161c15;touch-action:manipulation}
+button:active{transform:translateY(2px);filter:brightness(1.2);box-shadow:none}button small{font-size:11px;color:#d0c19a;font-weight:650}
+.controls{display:grid;grid-template-columns:1fr 116px;align-items:center;gap:8px}.message{font-size:13px;color:var(--muted);min-height:34px}.btnrow{display:flex;gap:6px;flex-wrap:wrap}.btnrow button{min-height:40px;padding:7px 10px}
+.joy{width:108px;height:108px;border:2px solid #b99c62;border-radius:50%;background:#37412f;position:fixed;left:auto;right:18px;bottom:112px;z-index:30;touch-action:none;justify-self:end;box-shadow:0 5px 18px #0008;will-change:left,top}.knob{position:absolute;width:40px;height:40px;left:32px;top:32px;border-radius:50%;background:#d6bd7c;border:2px solid #f5e6b9;box-shadow:0 2px 6px #0008;pointer-events:none}
+.sectionTitle{font-size:12px;letter-spacing:1px;color:#d6bd83;font-weight:900;margin:0 0 7px}.upgradeGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.upgradeGrid button{text-align:left;min-height:54px}.upgradeGrid button span{display:block;font-size:10px;color:#c5b88f;margin-top:2px}
+.gearRow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #ffffff20;text-align:left}.gearRow .gearInfo{flex:1;font-size:12px}.gearRow small{display:block;color:#cbbd9d}.gearRow button{width:auto;min-width:82px;margin:0;padding:8px}.rarity{color:#e8c77d;font-weight:800}.gearRow{background:linear-gradient(100deg,#ffffff08,transparent);border-radius:9px;padding:10px 7px}.gearRow .gearInfo b{color:#f3e5c4}.shopTag{display:inline-block;border:1px solid #9c8150;border-radius:20px;padding:2px 7px;font-size:9px;color:#e4c47f;margin-left:4px;letter-spacing:.4px}.rewardCard{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;display:grid;grid-template-columns:42px 1fr;gap:9px;align-items:center;text-align:left;min-height:76px;padding:10px;background:linear-gradient(145deg,#39452f,#273124);border:1.5px solid #d0b16c}.rewardCard .em{font-size:27px;text-align:center}.rewardCard b{display:block;font-size:14px}.rewardCard small{display:block;color:#d4c69f;font-size:11px;margin-top:3px;font-weight:600}
+.footer{font-size:11px;color:#aaa486;text-align:center;padding:2px 0}
+#mainMenu{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 20%,#3b452f 0%,#171d16 58%,#0b0e0b 100%)}
+#mainMenu .menuPanel{width:min(100%,440px);padding:26px 20px;border:2px solid #b98a55;border-radius:20px;background:linear-gradient(145deg,#30251f,#17191c);box-shadow:0 18px 70px #000d;text-align:center}
+#mainMenu h1{font-size:clamp(42px,12vw,64px);letter-spacing:8px;color:#e5c27c;margin:0;text-shadow:0 3px #24160f}
+#mainMenu .menuSub{color:#c6b998;letter-spacing:2px;font-size:11px;margin:5px 0 25px}
+#mainMenu button{width:100%;margin:6px 0;min-height:56px;font-size:16px}
+#resumeBtn:disabled{opacity:.42;filter:grayscale(1)}
+#mainMenu .menuVersion{font-size:10px;color:#9e987e;margin-top:18px;letter-spacing:2px}
+.overlay{position:fixed;inset:0;background:#10150fd9;display:none;align-items:center;justify-content:center;padding:22px;z-index:5}.dialog{width:min(100%,420px);background:linear-gradient(145deg,#342520,#17191c);border:2px solid #b98a55;border-radius:18px;padding:18px;text-align:center;box-shadow:0 12px 50px #000a}.dialog h2{color:#e5c27c;margin:0 0 8px}.dialog p{color:#d0c6a9}.dialog button{width:100%;margin-top:8px}
+@media(min-width:650px){.app{padding:18px}.actions button{min-height:64px}.controls{grid-template-columns:1fr 125px}.joy{position:fixed;right:18px;bottom:112px;z-index:30;box-shadow:0 5px 18px #0008}}
+
+.brand{color:#e7c68b;text-shadow:0 2px 0 #38251b,0 0 18px #b8793b66;letter-spacing:4px}
+.sub,.sectionTitle{color:#c99a62}
+.stats,.meta,.level{color:#ead7b4}
+header{border-bottom:1px solid #8e6748;padding-bottom:9px;margin-bottom:10px}
+button{box-shadow:0 3px 0 #100d0d, inset 0 1px #ffffff18}
+button:active{filter:brightness(1.25)}
+.gearRow{background:linear-gradient(100deg,#4b302622,#ffffff05);border:1px solid #8b694033}
+.dialog{box-shadow:0 12px 50px #000d,0 0 35px #8e4c2833}
+
+.campOverlay{position:fixed;inset:0;z-index:60;display:none;overflow:auto;background:radial-gradient(ellipse at top,#34432bfa,#10150ff7 72%);padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 18px)}
+.campPanel{width:min(100%,650px);margin:0 auto;border:2px solid #b98a55;border-radius:20px;background:linear-gradient(145deg,#2c3427,#191c18);padding:16px;box-shadow:0 20px 70px #000b}
+.campHead{text-align:center;padding:12px 4px 16px;border-bottom:1px solid #9a794b66}.campKicker{font-size:10px;letter-spacing:3px;color:#c69a62;font-weight:900}.campHead h1{font-size:clamp(22px,6vw,32px);margin:7px 0;color:#e8c77f}.campHead p,.campFoot{color:#c6b998;font-size:13px}.campResources{font-weight:900;color:#f1d89e}.campPanel h3{font-size:13px;letter-spacing:1.5px;color:#d4a96b;margin:18px 0 8px}.campBuildings,.campSkills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.campCard{background:linear-gradient(145deg,#3b4532,#252a22);border:1px solid #98764e;border-radius:12px;padding:10px;text-align:left;min-height:110px}.campCard b{display:block;color:#f1dfb5;font-size:14px}.campCard span{display:block;color:#c9bd9e;font-size:11px;margin:4px 0}.campCard small{color:#e4c47f}.campCard:disabled{opacity:.55}.campSkills .campCard{min-height:100px}.campActions{margin-top:16px}.campActions button{width:100%;min-height:60px;background:linear-gradient(145deg,#71502d,#392a20);font-size:17px;border-color:#e0bb70}.campFoot{text-align:center;margin:10px 0 0}
+
+/* V33 — restauration du cadrage compact mobile inspiré de V29 */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.app{width:100%;max-width:760px;min-width:0;margin:0 auto;padding:7px 8px 14px;gap:7px}
+header{min-width:0;gap:6px;padding:8px 9px;margin:0;align-items:center}
+.brand{font-size:clamp(20px,5.4vw,30px);letter-spacing:3px}
+.sub{font-size:clamp(8px,2.1vw,10px);letter-spacing:.35px;line-height:1.2}
+.stats{font-size:clamp(11px,3vw,15px);white-space:nowrap;line-height:1.25;letter-spacing:-.25px}
+.right{width:auto;min-width:94px;flex:0 0 auto;text-align:right;display:block}
+.level{font-size:15px}.meta{font-size:10px}.xpbar{margin:3px 0;height:6px}
+header>div:first-child{flex:1 1 auto;min-width:0}
+canvas{width:100%;max-width:100%;height:auto;aspect-ratio:600/730;touch-action:none}
+.actions{gap:5px}.actions button{min-height:44px;padding:7px 4px;font-size:clamp(10px,2.8vw,13px)}
+.panel{padding:8px}.controls{grid-template-columns:minmax(0,1fr) 96px;gap:5px}
+.joy{width:96px;height:96px;right:12px;bottom:94px}.knob{width:36px;height:36px;left:28px;top:28px}
+.btnrow{gap:4px}.btnrow button{font-size:11px;min-height:36px;padding:6px 7px}
+@media(max-width:390px){.app{padding:5px 6px 12px;gap:6px}header{padding:7px}.sub{max-width:210px}.stats{font-size:11px}.right{min-width:82px}.level{font-size:13px}.meta{font-size:9px}.controls{grid-template-columns:minmax(0,1fr) 88px}.joy{width:88px;height:88px;right:9px;bottom:88px}.knob{width:34px;height:34px;left:25px;top:25px}}
+@media(min-width:650px){.app{padding:18px;gap:9px}header{padding:12px 14px;gap:10px}.brand{font-size:34px;letter-spacing:4px}.sub{font-size:11px;letter-spacing:.7px}.stats{font-size:18px;white-space:nowrap}.right{min-width:110px;text-align:right}.level{font-size:18px}.meta{font-size:12px}.xpbar{height:8px;margin:5px 0}.actions button{min-height:64px}.controls{grid-template-columns:1fr 125px}.joy{width:108px;height:108px;right:18px;bottom:112px}.knob{width:40px;height:40px;left:32px;top:32px}}
+
+#optionsModal,#codexModal{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:16px;background:#050706ef}
+.menuDialog{width:min(100%,520px);max-height:88vh;overflow:auto;padding:20px;border:2px solid #b98a55;border-radius:16px;background:linear-gradient(145deg,#30251f,#17191c);box-shadow:0 18px 70px #000d;color:#eee8d8}
+.menuDialog h2,.menuDialog h3{color:#e5c27c}.menuDialog p,.menuDialog li{line-height:1.45;color:#d4cbb7}.menuDialog button{width:100%;margin-top:12px;min-height:44px}
+.settingRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #77634b}.settingRow button{width:auto;min-width:112px;margin:0}.codexEntry{padding:10px 0;border-bottom:1px solid #77634b}.codexEntry b{color:#e8c77d}
+</style></head>
+<body>
+<div id="mainMenu" aria-label="Menu principal LEGIO">
+ <div class="menuPanel">
+  <h1>LEGIO</h1><div id="menuPauseStatus" class="menuSub" style="display:none;margin:5px 0 25px">⏸ EN PAUSE</div>
+  <button id="newGameBtn">⚔️ NOUVELLE PARTIE</button>
+  <button id="resumeBtn">▶ REPRENDRE</button>
+  <button id="optionsBtn">⚙️ OPTIONS</button>
+  <button id="codexBtn">📜 CODEX</button>
+  
+ </div>
+</div>
+<main class="app">
+<header>
+ <div><div class="brand">LEGIO</div><div class="sub">DARK FANTASY ILLUSTRÉ · CAMPAGNE · BUTIN & CONQUÊTE</div><div class="stats" id="stats">❤️ 100　🛡️ 5　🪙 0</div></div>
+ <div class="right"><div class="level" id="level">NIVEAU 1</div><div class="xpbar"><span id="xpbar"></span></div><div class="meta" id="xp">0 / 40 XP</div><div class="meta" id="wave">VAGUE 1 · 0/12</div><div class="meta" id="mapName">CAMPAGNE I · PLAINES</div></div>
+</header>
+<canvas id="field" width="600" height="730" aria-label="Champ de bataille LEGIO"></canvas>
+<section class="actions">
+ <button id="recruit">＋ INFANTERIE<br><small>15 🪙</small></button>
+ <button id="archer">🏹 ARCHER<br><small>25 🪙</small></button>
+ <button id="cavalry">♞ CAVALERIE<br><small>40 🪙</small></button>
+ <button id="lancer">🔱 LANCIER<br><small>55 🪙</small></button>
+ <button id="medic">✚ MÉDECIN<br><small>65 🪙</small></button>
+ <button id="activeSkill" style="grid-column:1/-1">⚡ COMPÉTENCE <small id="skillLabel">Prête</small></button>
+</section>
+<section class="actions" style="grid-template-columns:repeat(2,1fr)"><button id="inventoryBtn">🎒 INVENTAIRE</button><button id="shopBtn">⚒ BOUTIQUE</button></section>
+<section class="panel">
+ <div class="sectionTitle">AMÉLIORATIONS · FORGE ET CAMP</div>
+ <div class="upgradeGrid">
+  <button id="upAttack">⚔️ Dégâts <span id="attackCost">Coût : 30 🪙</span></button>
+  <button id="upArmor">🛡️ Armure <span id="armorCost">Coût : 30 🪙</span></button>
+  <button id="upEconomy">🪙 Butin <span id="economyCost">Coût : 35 🪙</span></button>
+  <button id="upCapacity">👥 Effectif max <span id="capacityCost">Coût : 40 🪙</span></button>
+ </div>
+</section>
+<section class="panel controls">
+ <div><div class="sectionTitle">COMMANDANT · <span id="formationName">CERCLE</span></div><div class="message">Vue inclinée : explore librement. 4 formations tactiques disponibles.</div><div class="message" id="message">Explore, capture les forts et reste près des camps ennemis pour les détruire !</div>
+  <div class="btnrow"><button id="formation">▦ Formation</button><button id="menu">⌂ Menu</button></div>
+ </div>
+ <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
+</section>
+<div class="footer">LEGIO V03.10 · SONS DE COMBAT IMMERSIFS</div>
+</main>
+<div class="overlay" id="classChoice" style="z-index:9"><div class="dialog"><h2>CHOISIS TON COMMANDANT</h2><p>Chaque classe possède un style de survie et une compétence active.</p><div id="classOptions" style="display:grid;gap:9px"></div></div></div>
+<div class="overlay" id="cardChoice" style="z-index:8"><div class="dialog"><h2>CHOISIS TON DESTIN</h2><p>Trois cartes. Une seule décision. Les reliques rares peuvent changer ta campagne.</p><div id="cardOptions" style="display:grid;gap:9px"></div></div></div>
+<div class="overlay" id="gearModal" style="z-index:80"><div class="dialog" style="max-height:86vh;overflow:auto;text-align:left"><h2 id="gearTitle">ARSENAL</h2><p id="gearGold"></p><div id="gearNotice" style="display:none;background:#203b27;border:1px solid #78ad70;border-radius:10px;padding:10px;margin:8px 0;color:#e3f5d8;font-weight:800"></div><div id="gearContent"></div><button id="gearClose">Fermer</button></div></div>
+<div class="overlay" id="gameover"><div class="dialog"><h2>LA LÉGION EST TOMBÉE</h2><p id="result"></p><button id="continue">Lancer une nouvelle run</button></div></div>
+
+<div id="campOverlay" class="campOverlay">
+ <div class="campPanel">
+  <div class="campHead"><div class="campKicker">QUARTIER GÉNÉRAL · LEGIO</div><h1>🏕️ CAMP DE LA LÉGION</h1><p id="campIntro">Le boss est vaincu. Prépare la prochaine expédition.</p><div class="campResources" id="campResources"></div></div>
+  <h3>🏛️ BÂTIMENTS</h3><div class="campBuildings" id="campBuildings"></div>
+  <h3>⚔️ ARBRE DE COMPÉTENCES</h3><div class="campSkills" id="campSkills"></div>
+  <div class="campActions" style="display:grid;gap:9px"><button id="campShopBtn">⚒️ OUVRIR LA BOUTIQUE DU CAMP</button><button id="leaveCamp">⚔️ REPARTIR AU COMBAT</button></div>
+  <p class="campFoot">L’or et les pierres récoltés sont transférés à la réserve du camp ; l’or et les pierres de bataille repartent à zéro à chaque nouvelle région. Les vagues ne reprennent qu'à ton signal.</p>
+ </div>
+</div>
+<div class="overlay" id="eventChoice" style="z-index:90;pointer-events:auto"><div class="dialog" style="max-height:86vh;overflow:auto"><h2 id="eventTitle">ÉVÉNEMENT DE CAMPAGNE</h2><p id="eventDesc"></p><div id="eventOptions" style="display:grid;gap:9px"></div></div></div>
+
+<div id="optionsModal"><div class="menuDialog"><h2>⚙️ OPTIONS</h2>
+<div class="settingRow"><span>🎼 Musique</span><button id="musicToggle">ACTIVÉE</button></div><div class="settingRow"><span>🔔 Sons d’actions</span><button id="actionSfxToggle">ACTIVÉS</button></div>
+<div class="settingRow"><span>⚔️ Effets sonores · combats</span><button id="sfxToggle">ACTIVÉS</button></div>
+<div class="settingRow"><span>🔉 Volume général</span><input id="volumeSlider" type="range" min="0" max="100" value="35" style="width:48%"></div>
+<p>Musique originale générée par le jeu. Sur iPhone, le son démarre après une première interaction.</p><button id="optionsClose">RETOUR AU MENU</button></div></div>
+<div id="codexModal"><div class="menuDialog"><h2>📜 CODEX DE LA LÉGION</h2><p>Chroniques, unités et menaces rencontrées durant la campagne.</p>
+<h3>⚔️ UNITÉS ALLIÉES</h3>
+<div class="codexEntry"><b>Légionnaire</b> — Infanterie polyvalente, solide au corps à corps. Le cœur de la formation.</div>
+<div class="codexEntry"><b>Archer</b> — Tire à distance et soutient la ligne depuis l’arrière.</div>
+<div class="codexEntry"><b>Cavalier</b> — Unité mobile et puissante, frappe vite au contact.</div>
+<div class="codexEntry"><b>Lancier</b> — Combattant spécialisé, robuste et efficace en première ligne.</div>
+<div class="codexEntry"><b>Médecin</b> — Soigne en priorité les alliés blessés. Sans blessé à soigner, il rejoint le combat.</div>
+<h3>☠️ MENACES ENNEMIES</h3>
+<div class="codexEntry"><b>Fantassin ennemi</b> — Menace standard qui cherche à engager le commandant ou ses soldats.</div>
+<div class="codexEntry"><b>Archer ennemi</b> — Attaque à distance. Réduis rapidement la distance.</div>
+<div class="codexEntry"><b>Lancier ennemi</b> — Adversaire agressif qui avance rapidement au contact.</div>
+<div class="codexEntry"><b>Médecin ennemi</b> — Soigne ses alliés. Élimine-le tôt ; isolé, il attaque.</div>
+<div class="codexEntry"><b>Assassin</b> — Rapide et dangereux, cherche à atteindre les combattants vulnérables.</div>
+<div class="codexEntry"><b>Brute & élites</b> — Adversaires renforcés avec davantage de vie et de dégâts.</div>
+<div class="codexEntry"><b>Champion (boss)</b> — Apparaît toutes les cinq vagues. Évite la zone de ses frappes annoncées. Sous 50 % de vie, il entre en rage.</div>
+<h3>🗺️ RÉGIONS</h3>
+<div class="codexEntry"><b>I · Plaines</b> — Premier front, tours de guet et villages disputés.</div>
+<div class="codexEntry"><b>II · Forêt ancienne</b> — Sylves épaisses et positions dissimulées.</div>
+<div class="codexEntry"><b>III · Ruines impériales</b> — Vestiges de l’ancien empire et reliques oubliées.</div>
+<div class="codexEntry"><b>IV · Terres volcaniques</b> — Pays de cendres, chaleur et acier noirci.</div>
+<div class="codexEntry"><b>V · Frontière gelée</b> — Confins hostiles où le froid éprouve la légion.</div>
+<h3>🏕️ CAMP & PROGRESSION</h3>
+<div class="codexEntry"><b>Caserne</b> — Augmente la capacité de la légion.</div><div class="codexEntry"><b>Forge</b> — Renforce les dégâts des troupes.</div><div class="codexEntry"><b>Infirmerie</b> — Améliore la résistance et les soins.</div><div class="codexEntry"><b>Trésorerie</b> — Améliore les revenus de campagne.</div><div class="codexEntry"><b>Arbre de compétences</b> — Guerre, tactiques et économie offrent des bonus permanents.</div>
+<h3>💎 BUTIN & RELIQUES</h3><p>Les armes augmentent les dégâts, les armures et heaumes renforcent les points de vie, les talismans combinent plusieurs bonus et les consommables restaurent la santé. Les objets équipés restent actifs entre les régions.</p>
+<h3>📖 RÈGLES DE CAMPAGNE</h3><ul><li>Les vagues progressent jusqu’au boss, toutes les cinq vagues.</li><li>Après un boss, retour au camp pour investir les réserves et les points de compétence.</li><li>L’or de combat repart à zéro au début de la nouvelle région ; l’or du camp est conservé.</li><li>Des événements apparaissent entre certaines vagues : marchand, renforts, cache impériale ou éclaireurs.</li></ul>
+<button id="codexClose">FERMER LE CODEX</button></div></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d');
+const W=1800,H=2190,VIEW_W=600,VIEW_H=730,SAVE='legio-v01-campaign';
+
+const AUDIO_KEY='legio-audio-settings-v2';
+let audioCtx=null,musicTimer=null,musicStep=0,musicMaster=null,musicOsc=[];
+let audioSettings={music:true,actions:true,sfx:true,volume:0.42};
+try{audioSettings=Object.assign(audioSettings,JSON.parse(localStorage.getItem(AUDIO_KEY)||'{}'))}catch(e){}
+function persistAudio(){try{localStorage.setItem(AUDIO_KEY,JSON.stringify(audioSettings))}catch(e){}}
+function audioReady(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!audioCtx){audioCtx=new AC();musicMaster=audioCtx.createGain();musicMaster.gain.value=0;musicMaster.connect(audioCtx.destination)}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return audioCtx}
+function note(freq,dur,kind='sine',level=.06,delay=0,dest=null){const c=audioReady();if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=kind;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0003,level*audioSettings.volume),t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest||c.destination);o.start(t);o.stop(t+dur+.05)}
+function startMusic(){const c=audioReady();if(!c||!audioSettings.music||musicTimer)return;musicMaster.gain.cancelScheduledValues(c.currentTime);musicMaster.gain.setTargetAtTime(.8,c.currentTime,.5);
+ const pad=[55,82.41,110];musicOsc=pad.map((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type=i===0?'sine':'triangle';o.frequency.value=f;g.gain.value=[.18,.075,.045][i];o.connect(g);g.connect(musicMaster);o.start();return o});
+ const seq=[220,261.63,293.66,329.63,293.66,261.63,196,220,174.61,220,261.63,293.66,261.63,220,164.81,196];
+ const play=()=>{if(!audioSettings.music||!audioCtx||audioCtx.state!=='running')return;const n=musicStep++%seq.length;note(seq[n],1.25,'triangle',.11,0,musicMaster);if(n%4===0)note(seq[n]/2,1.8,'sine',.10,0,musicMaster)};
+ play();musicTimer=setInterval(play,620)}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(audioCtx&&musicMaster){musicMaster.gain.setTargetAtTime(0,audioCtx.currentTime,.18);musicOsc.forEach(o=>{try{o.stop(audioCtx.currentTime+.7)}catch(e){}});musicOsc=[]}}
+function noiseBurst(duration=.12,level=.12,filterFreq=1100,highpass=90){const c=audioReady();if(!c)return;const len=Math.max(1,Math.floor(c.sampleRate*duration)),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++){const t=i/len,env=Math.pow(1-t,1.7);d[i]=(Math.random()*2-1)*env}const src=c.createBufferSource(),lp=c.createBiquadFilter(),hp=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;lp.type='lowpass';lp.frequency.value=filterFreq;hp.type='highpass';hp.frequency.value=highpass;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(Math.max(.0002,level*audioSettings.volume),c.currentTime+.008);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+duration);src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(c.destination);src.start();src.stop(c.currentTime+duration)}
+function metalClash(level=.13,bright=2600){const c=audioReady();if(!c)return;const t=c.currentTime;[1,1.47,2.13].forEach((ratio,i)=>{const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(bright*ratio*(.92+Math.random()*.16),t);o.frequency.exponentialRampToValueAtTime(bright*ratio*.62,t+.16+i*.025);f.type='highpass';f.frequency.value=850;g.gain.setValueAtTime(level*audioSettings.volume/(i+1),t);g.gain.exponentialRampToValueAtTime(.0001,t+.22+i*.07);o.connect(f);f.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.3+i*.07)});noiseBurst(.075,level*.8,5200,650)}
+function lowImpact(level=.16,duration=.22){const c=audioReady();if(!c)return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(105,t);o.frequency.exponentialRampToValueAtTime(38,t+duration);f.type='lowpass';f.frequency.value=240;g.gain.setValueAtTime(level*audioSettings.volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(f);f.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.02)}
+function playSfx(kind){if(!audioSettings.sfx)return;audioReady();const c=audioCtx;if(!c)return;switch(kind){
+ case'hit':metalClash(.095,2150);noiseBurst(.10,.075,1150,120);lowImpact(.045,.11);break;
+ case'heavy':metalClash(.16,1450);noiseBurst(.20,.20,820,70);lowImpact(.18,.30);break;
+ case'boss':noiseBurst(.42,.28,520,45);lowImpact(.30,.52);metalClash(.11,980);note(54,.38,'sawtooth',.10,.04);break;
+ case'heal':note(392,.34,'sine',.055);note(523.25,.42,'sine',.065,.10);note(659.25,.48,'sine',.055,.21);break;
+ case'shot':noiseBurst(.12,.13,3200,700);note(180,.09,'triangle',.045);break;
+ default:metalClash(.08,1800);noiseBurst(.09,.06,900,120);
+ }}
+function playActionSfx(kind){if(!audioSettings.actions)return;audioReady();if(!audioCtx)return;switch(kind){case'recruit':lowImpact(.34,.38);noiseBurst(.16,.19,620,55);metalClash(.13,760);note(73.42,.34,'sine',.07,.03);note(110,.42,'triangle',.055,.12);break;case'buy':noiseBurst(.035,.055,7200,2200);metalClash(.12,3150);note(1318.51,.12,'sine',.05,.045);note(1760,.16,'triangle',.045,.12);note(2349.32,.22,'sine',.035,.20);break;case'skill':noiseBurst(.78,.24,1850,75);noiseBurst(.48,.16,780,35);lowImpact(.20,.48);note(146.83,.42,'sawtooth',.045,.02);note(98,.52,'triangle',.055,.10);note(73.42,.62,'sawtooth',.045,.20);break;}}
+function refreshAudioUI(){if($('musicToggle'))$('musicToggle').textContent=audioSettings.music?'ACTIVÉE':'DÉSACTIVÉE';if($('actionSfxToggle'))$('actionSfxToggle').textContent=audioSettings.actions?'ACTIVÉS':'DÉSACTIVÉS';if($('sfxToggle'))$('sfxToggle').textContent=audioSettings.sfx?'ACTIVÉS':'DÉSACTIVÉS';if($('volumeSlider'))$('volumeSlider').value=Math.round(audioSettings.volume*100)}
+let hero,units,enemies,pickups,particles,projectiles,combatFx,gold,xp,level,wave,kills,spawnTimer,paused,dead,frame,formation=0,upgrades,joy={x:0,y:0},waveKills=0,waveSpawned=0,bossSpawned=false,lastSave=0,camps=[],screenShake=0;
+let inventory=[],equipped={weapon:null,armor:null,helmet:null,charm:null};
+const outposts=[
+ {x:330,y:420,name:'TOUR DU NORD',owner:'enemy',progress:0},
+ {x:1450,y:760,name:'VILLAGE DU GUÉ',owner:'neutral',progress:0},
+ {x:420,y:1780,name:'FORT DU SUD',owner:'enemy',progress:0}
+];
+let incomeClock=0, eliteKills=0, eventWave=0, commanderClass="centurion",classChosen=false,skillCd=0,skillTime=0,mapIndex=0, eventPending=false;
+let campGold=0, stones=0, campStones=0; let inCamp=false, campBuildings={barracks:0,forge:0,infirmary:0,treasury:0}, skillPoints=0, campSkills={war:0,tactics:0,economy:0};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
+const costs=()=>({attack:30+upgrades.attack*22,armor:30+upgrades.armor*22,economy:35+upgrades.economy*25,capacity:40+upgrades.capacity*25});
+function say(t){$('message').textContent=t}
+function resetCamps(){camps=[{x:260,y:360,hp:220,max:220,name:'CAMP DU NORD',reward:50},{x:1510,y:420,hp:260,max:260,name:'CAMP DE L’EST',reward:65},{x:1480,y:1740,hp:300,max:300,name:'CAMP DU FLEUVE',reward:80}]}
+function defaults(){inventory=[];equipped={weapon:null,armor:null,helmet:null,charm:null};mapIndex=0;inCamp=false;campBuildings={barracks:0,forge:0,infirmary:0,treasury:0};skillPoints=0;campSkills={war:0,tactics:0,economy:0};resetCamps();commanderClass='centurion';classChosen=false;skillCd=0;skillTime=0;outposts.forEach(o=>{o.owner=o.name==='VILLAGE DU GUÉ'?'neutral':'enemy';o.progress=0});incomeClock=0;particles=[];projectiles=[];combatFx=[];hero={x:900,y:1095,anim:0,hp:120,maxHp:120,cd:0,hit:0};units=[];enemies=[];pickups=[];gold=35;stones=0;campGold=0;campStones=0;xp=0;level=1;wave=1;kills=0;eliteKills=0;eventWave=0;eventPending=false;spawnTimer=38;paused=false;dead=false;frame=0;formation=0;waveKills=0;waveSpawned=0;bossSpawned=false;upgrades={attack:0,armor:0,economy:0,capacity:0};for(let i=0;i<6;i++)units.push(makeUnit('infantry',900+Math.cos(i)*48,1095+Math.sin(i)*48));say('Choisis ton commandant pour commencer la run.');ui();showClasses()}
+function makeUnit(type,x,y){return {type,x,y,anim:rand(0,10),moving:false,attacking:false,hp:type==='cavalry'?100:type==='archer'?55:type==='lancer'?92:type==='medic'?62:75,maxHp:type==='cavalry'?100:type==='archer'?55:type==='lancer'?92:type==='medic'?62:75,cd:rand(0,20),attack:0,anim:rand(0,6),hit:0}}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify({inventory,equipped,mapIndex,eventWave,gold,campGold,stones,campStones,xp,level,wave,kills,waveSpawned,waveKills,spawnTimer,bossSpawned,heroHp:hero.hp,heroMaxHp:hero.maxHp,heroX:hero.x,heroY:hero.y,units:units.map(u=>({...u})),enemies:enemies.map(e=>({...e})),pickups:pickups.map(p=>({...p})),upgrades,formation,commanderClass,classChosen,outposts:outposts.map(o=>o.owner),campBuildings,skillPoints,campSkills,inCamp}))}catch(e){}}
+function load(){resetCamps();try{let s=JSON.parse(localStorage.getItem(SAVE));if(!s)return;mapIndex=s.mapIndex||0;eventWave=s.eventWave||0;inventory=s.inventory||[];equipped=s.equipped||{weapon:null,armor:null,helmet:null,charm:null};gold=s.gold||0;campGold=(s.campGold!==undefined?s.campGold:(s.inCamp?(s.gold||0):0));stones=s.stones||0;campStones=s.campStones||0;xp=s.xp||0;level=s.level||1;wave=s.wave||1;kills=s.kills||0;waveSpawned=s.waveSpawned||0;waveKills=s.waveKills||0;spawnTimer=(s.spawnTimer!==undefined?s.spawnTimer:38);bossSpawned=!!s.bossSpawned;hero.hp=(s.heroHp!==undefined?s.heroHp:120);hero.maxHp=(s.heroMax!==undefined?s.heroMax:120);hero.x=(s.heroX!==undefined?s.heroX:900);hero.y=(s.heroY!==undefined?s.heroY:1095);upgrades=Object.assign(upgrades,s.upgrades||{});formation=s.formation||0;commanderClass=s.commanderClass||'centurion';classChosen=!!s.classChosen;campBuildings=Object.assign(campBuildings,s.campBuildings||{});skillPoints=s.skillPoints||0;campSkills=Object.assign(campSkills,s.campSkills||{});inCamp=!!s.inCamp;if(s.outposts)s.outposts.forEach((o,i)=>{if(outposts[i])outposts[i].owner=o});units=(s.units||[]).map((u,i)=>{let n=makeUnit(u.type||'infantry',u.x!==undefined?u.x:hero.x+Math.cos(i)*50,u.y!==undefined?u.y:hero.y+Math.sin(i)*50);Object.assign(n,u);return n});if(!units.length)for(let i=0;i<6;i++)units.push(makeUnit('infantry',hero.x+Math.cos(i)*48,hero.y+Math.sin(i)*48));enemies=Array.isArray(s.enemies)?s.enemies.map(e=>({...e})):[];pickups=Array.isArray(s.pickups)?s.pickups.map(p=>({...p})):[];}catch(e){}}
+function recruitCost(type){
+ const n=units.length;
+ const base={infantry:10,archer:20,cavalry:32,lancer:42,medic:50}[type]??10;
+ // Recrutement de secours : une première infanterie gratuite permet
+ // de reconstruire une légion détruite, puis les prix remontent progressivement.
+ if(type==='infantry'){
+  if(n===0)return 0;
+  if(n<=3)return 3+(n-1)*2;
+  return 10+Math.floor((n-4)*1.2);
+ }
+ return Math.max(12,Math.floor(base*.6)+n*2);
+}
+function ui(){let alive=units.length;$('mapName').textContent=`CAMPAGNE ${['I · PLAINES','II · FORÊT ANCIENNE','III · RUINES IMPÉRIALES','IV · TERRES VOLCANIQUES','V · FRONTIÈRE GELÉE'][mapIndex%5]}`;const maxUnits=12+upgrades.capacity*4+campBuildings.barracks*2;
+ $('stats').textContent=`❤️ ${Math.ceil(hero.hp)}　🛡️ Effectif ${alive}/${maxUnits}　🪙 Pièces : ${gold}`;$('level').textContent='NIVEAU '+level;$('xp').textContent=`${xp} / ${level*40} XP`;$('xpbar').style.width=(xp/(level*40)*100)+'%';$('wave').textContent=`VAGUE ${wave} · ${waveKills}/${waveTarget()}`;$('formationName').textContent=['CERCLE','LIGNE','COLONNE','CARRÉ'][formation];$('skillLabel').textContent=skillCd>0?Math.ceil(skillCd/60)+'s':'Prête';let c=costs();$('attackCost').textContent=`Niv. ${upgrades.attack} · ${c.attack} 🪙`;$('armorCost').textContent=`Niv. ${upgrades.armor} · ${c.armor} 🪙`;$('economyCost').textContent=`Niv. ${upgrades.economy} · ${c.economy} 🪙`;$('capacityCost').textContent=`Niv. ${upgrades.capacity} · ${c.capacity} 🪙`;$('recruit').innerHTML=`＋ INFANTERIE<br><small>${recruitCost('infantry')} 🪙</small>`;$('archer').innerHTML=`🏹 ARCHER<br><small>${recruitCost('archer')} 🪙</small>`;$('cavalry').innerHTML=`♞ CAVALERIE<br><small>${recruitCost('cavalry')} 🪙</small>`;$('lancer').innerHTML=`🔱 LANCIER<br><small>${recruitCost('lancer')} 🪙</small>`;$('medic').innerHTML=`✚ MÉDECIN<br><small>${recruitCost('medic')} 🪙</small>`}
+
+function showCamp(){
+ const ov=$('campOverlay');ov.style.display='block';
+ $('campResources').innerHTML=`🪙 Pièces : ${campGold}　·　⭐ Points de compétence : ${skillPoints}`;
+ const defs=[
+  ['barracks','🏰','Caserne','Effectif maximal +2 par niveau.',160+campBuildings.barracks*90],
+  ['forge','⚒️','Forge','Dégâts de toute la légion +5% par niveau.',180+campBuildings.forge*110],
+  ['infirmary','✚','Infirmerie','Soins au camp et PV des soldats améliorés.',145+campBuildings.infirmary*90],
+  ['treasury','🪙','Trésorerie','Butin des prochaines vagues augmenté.',200+campBuildings.treasury*125]
+ ];
+ $('campBuildings').innerHTML=defs.map(([id,ico,name,desc,cost])=>`<button class="campCard" data-building="${id}"><b>${ico} ${name} · Niv. ${campBuildings[id]}</b><span>${desc}</span><small>Améliorer · ${cost} 🪙</small></button>`).join('');
+ const sk=[
+  ['war','🛡️','Maîtrise militaire','+8% dégâts de la légion par rang.'],
+  ['tactics','🏹','Tactiques','+5% vitesse et portée des unités par rang.'],
+  ['economy','💰','Logistique','+10% or gagné par rang.']
+ ];
+ $('campSkills').innerHTML=sk.map(([id,ico,name,desc])=>`<button class="campCard" data-skill="${id}"><b>${ico} ${name} · Rang ${campSkills[id]}</b><span>${desc}</span><small>Dépenser 1 point ⭐</small></button>`).join('');
+ $('campShopBtn').onclick=()=>openGear('shop');
+ $('campBuildings').querySelectorAll('[data-building]').forEach(b=>b.onclick=()=>upgradeBuilding(b.dataset.building));
+ $('campSkills').querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>buyCampSkill(b.dataset.skill));
+ ui();
+}
+function upgradeBuilding(id){
+ const cost={barracks:160+campBuildings.barracks*90,forge:180+campBuildings.forge*110,infirmary:145+campBuildings.infirmary*90,treasury:200+campBuildings.treasury*125}[id];
+ if(campGold<cost){say('Pas assez de pièces du camp.');return}
+ campGold-=cost;campBuildings[id]++;
+ if(id==='infirmary'){hero.maxHp+=12;hero.hp=Math.min(hero.maxHp,hero.hp+35);units.forEach(u=>{u.maxHp+=5;u.hp=Math.min(u.maxHp,u.hp+25)})}
+ say('Bâtiment amélioré : '+id+'.');showCamp();save();
+}
+function buyCampSkill(id){
+ if(skillPoints<1){say('Il te faut un point de compétence.');return}
+ skillPoints--;campSkills[id]++;
+ if(id==='war')units.forEach(u=>{u.attack=(u.attack||0)+1});
+ if(id==='tactics')units.forEach(u=>{u.speedBonus=(u.speedBonus||0)+.05});
+ if(id==='economy')campGold+=20;
+ showCamp();save();
+}
+function leaveCamp(){
+ // Nouvelle région : l'armée, l'or et les pierres de bataille repartent de zéro ; la réserve du camp reste acquise.
+ units=[];
+ for(let i=0;i<6;i++) units.push(makeUnit('infantry',hero.x+Math.cos(i)*48,hero.y+Math.sin(i)*48));
+ gold=0;stones=0;upgrades={attack:0,armor:0,economy:0,capacity:0};
+ inCamp=false;paused=false;eventPending=false;$('campOverlay').style.display='none';
+ mapIndex++;wave=1;waveKills=0;waveSpawned=0;bossSpawned=false;enemies=[];projectiles=[];resetCamps();
+ hero.x=W/2;hero.y=H/2;outposts.forEach((o,i)=>{o.owner=i===1?'neutral':'enemy';o.progress=0});
+ spawnTimer=70;say('La légion repart ! Nouvelle région : '+['Plaines','Forêt ancienne','Ruines impériales','Terres volcaniques','Frontière gelée'][mapIndex%5]+'.');ui();save();
+}
+function showRandomEvent(){
+ if(eventPending)return;eventPending=true;paused=true;
+ const names=['Marchand ambulant','Général blessé','Cache impériale','Éclaireurs ennemis'];
+ const region=['désert romain','marécages','montagnes enneigées','forteresse ennemie','ruines impériales'][mapIndex%5];
+ const pool=[
+  {title:'MARCHAND AMBULANT',desc:`Un marchand a installé son chariot près de la route des ${region}. Choisis une offre.`,opts:[
+   ['Acheter une relique · 55 pièces','Ajoute une lame de campagne rare à ton inventaire.',()=>{if(gold<55)return false;gold-=55;inventory.push('plains_spear');return true}],
+   ['Rations · 25 pièces','Soigne le commandant et la légion.',()=>{if(gold<25)return false;gold-=25;hero.hp=Math.min(hero.maxHp,hero.hp+45);units.forEach(u=>u.hp=Math.min(u.maxHp,u.hp+25));return true}],
+   ['Passer','Garder tes pièces.',()=>true]]},
+  {title:'GÉNÉRAL BLESSÉ',desc:'Un officier survivant cherche à rejoindre ta légion.',opts:[
+   ['Recruter sa garde · 35 pièces','Deux vétérans rejoignent tes rangs.',()=>{if(gold<35)return false;gold-=35;for(let i=0;i<2;i++)units.push(makeUnit('lancer',hero.x+rand(-30,30),hero.y+rand(-30,30)));return true}],
+   ['Le soigner · 20 pièces','Gagne un point de compétence de camp.',()=>{if(gold<20)return false;gold-=20;skillPoints++;return true}],
+   ['Laisser passer','Économiser les ressources.',()=>true]]},
+  {title:'CACHE IMPÉRIALE',desc:'Des caisses abandonnées portent encore le sceau de Rome.',opts:[
+   ['Fouiller prudemment','Gagne 45 pièces et 30 XP.',()=>{gold+=45;xp+=30;return true}],
+   ['Forcer le coffre','Gagne 85 pièces, mais perds 18 PV.',()=>{gold+=85;hero.hp=Math.max(1,hero.hp-18);return true}],
+   ['Ignorer','Ne prends aucun risque.',()=>true]]},
+  {title:'ÉCLAIREURS ENNEMIS',desc:`Des éclaireurs ont repéré la légion dans les ${region}.`,opts:[
+   ['Tendre une embuscade','Gagne 50 pièces et affaiblis la prochaine vague.',()=>{gold+=50;eventWave=wave+1;return true}],
+   ['Fortifier la position','Soigne les soldats et le commandant.',()=>{hero.hp=Math.min(hero.maxHp,hero.hp+25);units.forEach(u=>u.hp=Math.min(u.maxHp,u.hp+20));return true}],
+   ['Éviter le combat','Aucun effet.',()=>true]]}
+ ];
+ const ev=pool[Math.floor(Math.random()*pool.length)];
+ // Chaque événement reçoit une bourse dédiée : les choix payants restent accessibles après la remise à zéro du butin de vague.
+ gold+=60;say('Événement : avance de 60 pièces disponible pour tes choix.');ui();
+ $('eventTitle').textContent=ev.title;$('eventDesc').textContent=ev.desc;$('eventOptions').innerHTML='';
+ ev.opts.forEach(([label,desc,apply])=>{let b=document.createElement('button');b.type='button';b.className='rewardCard';b.innerHTML=`<span class="em">⚔️</span><span><b>${label}</b><small>${desc}</small></span>`;b.addEventListener('click',()=>{if(b.dataset.used==='1')return;b.dataset.used='1';b.disabled=true;const ok=apply();if(!ok){b.disabled=false;b.dataset.used='0';say('Pas assez de pièces pour cette option.');return} $('eventChoice').style.display='none';eventPending=false;paused=false;const boughtRelic=ev.title==='MARCHAND AMBULANT'&&label.startsWith('Acheter une relique');say(boughtRelic?'Relique achetée : Lance du guetteur ajoutée à ton inventaire.':('Événement résolu : '+ev.title+'.'));ui();save();if(boughtRelic)openGear('inventory','Lance du guetteur ajoutée. Tu peux maintenant l’équiper.');},{passive:true});$('eventOptions').appendChild(b)});
+ $('eventChoice').style.display='flex';
+}
+function waveTarget(){return 15+wave*3}
+function terrain(){
+ // Continuous open world: broad grassland with deterministic pixel texture.
+ const biome=mapIndex%5;
+ const palettes=[['#526746','#607650','#485d3e','#566a45','#536543','#68764d'],['#294b36','#3b6545','#24432f','#31583a','#416b42','#4d7447'],['#77705c','#91866d','#655f52','#817963','#9b9277','#aaa080'],['#49352f','#684238','#352a29','#70412f','#8a4c32','#a34e32'],['#a8c0bd','#d0ded8','#829e9d','#a9c5c6','#c5d5d0','#e0e8df']];
+ const pal=palettes[biome];ctx.fillStyle=pal[0];ctx.fillRect(0,0,W,H);
+ for(let i=0;i<2600;i++){
+  const x=(i*83+Math.sin(i*2.1)*12)%W,y=(i*137)%H;
+  ctx.fillStyle=pal[1+i%5];
+  ctx.globalAlpha=.16+(i%4)*.045;ctx.fillRect(x,y,2+(i%3),2+(i%3));
+ }
+ ctx.globalAlpha=1;
+ // Region-specific paths: ochre roads, forest trails, marble avenues, lava channels, frozen tracks.
+ ctx.lineCap='round';ctx.strokeStyle=['#8c8059','#88734d','#b5aa8b','#c14c2b','#d5e5e3'][biome];ctx.globalAlpha=.30;ctx.lineWidth=48;
+ ctx.beginPath();ctx.moveTo(-80,1850);ctx.bezierCurveTo(340,1600,210,1300,820,1120);ctx.bezierCurveTo(1300,970,1240,540,1880,250);ctx.stroke();
+ ctx.strokeStyle=['#b2a078','#b6a17b','#d1c7a8','#ed8750','#eff8f5'][biome];ctx.globalAlpha=.20;ctx.lineWidth=2;
+ for(let k=-1;k<=1;k+=2){ctx.beginPath();ctx.moveTo(-80,1850+k*12);ctx.bezierCurveTo(340,1600+k*12,210,1300+k*12,820,1120+k*12);ctx.bezierCurveTo(1300,970+k*12,1240,540+k*12,1880,250+k*12);ctx.stroke()}
+ ctx.globalAlpha=1;
+ // Region landmark: river in plains/forest, dark ravine in ruins, lava flow in volcanic lands, frozen river in the north.
+ ctx.strokeStyle=['#344f50','#244c48','#34363a','#2a1c1b','#617f88'][biome];ctx.lineWidth=62;ctx.beginPath();ctx.moveTo(1320,-80);ctx.bezierCurveTo(1160,420,1500,650,1260,1080);ctx.bezierCurveTo(1050,1450,1420,1740,1190,2280);ctx.stroke();
+ ctx.strokeStyle=['#66877a','#477a68','#777b80','#d05a32','#b5d5dc'][biome];ctx.lineWidth=46;ctx.stroke();
+ ctx.strokeStyle=['#91a99a','#78a78b','#b0aaa0','#ff9a54','#e7f5f4'][biome];ctx.globalAlpha=.32;ctx.lineWidth=2;
+ for(let i=0;i<22;i++){let x=1200+(i*37)%180,y=i*103;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+28,y-8);ctx.stroke()}
+ ctx.globalAlpha=1;
+ // Grass clumps and patches.
+ for(let i=0;i<150;i++){
+  const x=(i*137+23)%W,y=(i*191+47)%H;
+  ctx.fillStyle=i%2?'#3e5638':'#718052';ctx.globalAlpha=.22;
+  ctx.beginPath();ctx.ellipse(x,y,12+(i%5)*3,5+(i%3)*2,(i%7)*.3,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;
+  for(let j=0;j<3;j++){ctx.strokeStyle='#91a064';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+j*3-3,y+3);ctx.lineTo(x+j*3-5,y-3-(j%2)*2);ctx.stroke()}
+ }
+ // Forest clusters spread across the map, leaving travel corridors.
+ for(let i=0;i<92;i++){
+  const x=(i*149+36)%W,y=(i*227+72)%H;
+  const nearRoad=Math.abs(y-(1850-(x*.55)))<100 || Math.abs(x-1300)<95;
+  if(nearRoad && i%3===0)continue;
+  const r=13+(i%4)*3;
+  ctx.fillStyle='#26372988';ctx.beginPath();ctx.ellipse(x+4,y+8,r+5,r*.7,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#4b3929';ctx.fillRect(x-3,y-3,6,14);
+  ctx.fillStyle='#2e4930';ctx.beginPath();ctx.arc(x,y-5,r+4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=i%2?'#48643a':'#587346';ctx.beginPath();ctx.arc(x-4,y-8,r*.78,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#718553';ctx.beginPath();ctx.arc(x+4,y-12,r*.43,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#83945a';ctx.fillRect(x-5,y-17,3,3);ctx.fillRect(x+6,y-7,2,2);
+ }
+ // Rocky outcrops.
+ for(let i=0;i<100;i++){
+  const x=(i*113+68)%W,y=(i*173+91)%H,r=4+(i%5)*2;
+  ctx.fillStyle='#30392d88';ctx.beginPath();ctx.ellipse(x+2,y+4,r+3,r*.65,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=i%2?'#77745a':'#8b8667';ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x-r*.5,y-r*.7);ctx.lineTo(x+r*.6,y-r);ctx.lineTo(x+r,y+1);ctx.lineTo(x+r*.2,y+r*.55);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#aaa17a';ctx.fillRect(x-r*.3,y-r*.55,Math.max(2,r*.45),2);
+ }
+ // Roman forts and settlements: visual landmarks to discover.
+ const forts=[{x:260,y:360,n:'CASTELLUM'},{x:1510,y:420,n:'AVANT-POSTE'},{x:420,y:1690,n:'VILLAGE'},{x:1480,y:1740,n:'FORT DU FLEUVE'}];
+ forts.forEach((f,i)=>{
+  ctx.fillStyle='#273329aa';ctx.fillRect(f.x-54,f.y-38,108,76);
+  ctx.fillStyle='#82795c';ctx.fillRect(f.x-50,f.y-34,100,68);
+  ctx.fillStyle='#b0a17a';ctx.fillRect(f.x-44,f.y-28,88,56);
+  ctx.fillStyle='#4d5a3d';ctx.fillRect(f.x-34,f.y-20,68,40);
+  ctx.fillStyle='#66513b';ctx.fillRect(f.x-9,f.y+3,18,17);
+  for(let k=-1;k<=1;k+=2){ctx.fillStyle='#74684d';ctx.fillRect(f.x+k*43-5,f.y-45,10,20);ctx.fillStyle='#8f825f';ctx.fillRect(f.x+k*43-8,f.y-48,16,5)}
+  ctx.fillStyle='#e3c47c';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(f.n,f.x,f.y-55);
+ });
+
+ // Regional settlements: illustrated buildings with roofs, walls, doors and shadows.
+ // Fixed placements keep landmarks stable while the camera moves through the world.
+ const settlements=[
+  {x:650,y:430,t:'hall'},{x:1120,y:760,t:'tower'},
+  {x:350,y:1210,t:'house'},{x:1580,y:1450,t:'shrine'},
+  {x:900,y:1840,t:'house'},{x:1740,y:900,t:'tower'}
+ ];
+ settlements.forEach((b,i)=>{
+  const x=b.x,y=b.y,sc=(i%3===0?1.12:1);
+  const wall=biome===2?'#aaa18a':biome===3?'#594039':biome===4?'#b8cdca':biome===1?'#79664b':'#9b8968';
+  const roof=biome===3?'#a64e32':biome===4?'#71949a':biome===1?'#34513b':biome===2?'#756d60':'#654638';
+  const trim=biome===3?'#e08a4d':biome===4?'#e0eeee':'#d7bd7b';
+  ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);
+  // cast shadow and raised stone foundation
+  ctx.fillStyle='#17251d99';ctx.beginPath();ctx.ellipse(8,27,76,29,-.12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#4b493c';ctx.fillRect(-57,4,114,42);
+  ctx.fillStyle=wall;ctx.fillRect(-52,-27,104,61);
+  ctx.fillStyle='#c2ad7c';ctx.fillRect(-56,-31,112,9);
+  ctx.fillStyle=biome===1?'#4b4936':biome===3?'#392d29':'#6a5a43';
+  // steep gabled roof, layered for pseudo-isometric depth
+  ctx.beginPath();ctx.moveTo(-66,-27);ctx.lineTo(0,-75);ctx.lineTo(68,-27);ctx.lineTo(0,-5);ctx.closePath();ctx.fill();
+  ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(-60,-29);ctx.lineTo(0,-70);ctx.lineTo(60,-29);ctx.lineTo(0,-9);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=trim;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-60,-29);ctx.lineTo(0,-70);ctx.lineTo(60,-29);ctx.stroke();
+  // timber/stone facade, doorway and lit windows
+  ctx.fillStyle='#382c25';ctx.fillRect(-11,-1,22,35);
+  ctx.fillStyle=trim;ctx.fillRect(-34,-8,13,14);ctx.fillRect(22,-8,13,14);
+  ctx.fillStyle=biome===4?'#c7e9ed':biome===3?'#f4a35a':'#e6c77e';
+  ctx.fillRect(-31,-5,7,8);ctx.fillRect(25,-5,7,8);
+  ctx.fillStyle='#49372b';ctx.fillRect(-2,12,2,20);
+  // side wing and chimney
+  ctx.fillStyle=wall;ctx.fillRect(42,-18,24,49);
+  ctx.fillStyle=roof;ctx.fillRect(38,-24,32,9);
+  ctx.fillStyle='#625342';ctx.fillRect(31,-64,12,31);
+  ctx.fillStyle='#9c8060';ctx.fillRect(29,-67,16,5);
+  // small banner to make settlements readable at phone scale
+  ctx.fillStyle='#d5bd79';ctx.fillRect(48,-54,3,28);
+  ctx.fillStyle=i%2?'#874b43':'#536b50';ctx.beginPath();ctx.moveTo(51,-53);ctx.lineTo(69,-48);ctx.lineTo(51,-42);ctx.closePath();ctx.fill();
+  ctx.restore();
+ });
+
+ // Scattered crates and broken masonry.
+ for(let i=0;i<35;i++){
+  const x=(i*111+70)%W,y=(i*307+170)%H;
+  ctx.fillStyle='#2b3025aa';ctx.fillRect(x-10,y+5,23,13);
+  ctx.fillStyle='#76543a';ctx.fillRect(x-11,y-1,22,13);
+  ctx.fillStyle='#b28a53';ctx.fillRect(x-11,y+3,22,2);ctx.fillRect(x-2,y-1,3,13);
+ }
+ // Low-contrast elevation bands and small terrain contours.
+ for(let i=0;i<34;i++){
+  const x=(i*173+80)%W,y=(i*241+120)%H;
+  ctx.strokeStyle=i%2?'#b3b07b':'#344832';ctx.globalAlpha=.12;ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(x,y,34+(i%4)*8,13+(i%3)*5,(i%5)*.2,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.globalAlpha=1;
+ // Distinct regional landmarks and terrain dressing, generated deterministically per biome.
+ // biome already selected at terrain start.
+ if(biome===1){ // Ancient forest: dense groves and mossy clearings.
+  for(let i=0;i<115;i++){let x=(i*173+91)%W,y=(i*263+39)%H,r=10+(i%5)*3;ctx.fillStyle='#203b2c';ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);ctx.fill();ctx.fillStyle=i%2?'#31583a':'#416b42';ctx.beginPath();ctx.arc(x-2,y-5,r,0,Math.PI*2);ctx.fill();}
+  for(let i=0;i<8;i++){let x=180+i*205,y=500+(i%3)*510;ctx.fillStyle='#78906a';ctx.globalAlpha=.12;ctx.beginPath();ctx.ellipse(x,y,95,48,.3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+ }else if(biome===2){ // Imperial ruins: broken columns and stone circles.
+  for(let i=0;i<34;i++){let x=(i*191+130)%W,y=(i*317+210)%H;ctx.fillStyle='#393b36';ctx.fillRect(x-9,y-12,18,24);ctx.fillStyle='#9b9277';ctx.fillRect(x-7,y-14,14,18);ctx.fillStyle='#c0b596';ctx.fillRect(x-12,y-17,24,5);}
+  for(let i=0;i<13;i++){let x=(i*137+200)%W,y=(i*181+270)%H;ctx.strokeStyle='#a69a7c';ctx.globalAlpha=.38;ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,22+(i%3)*8,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}
+ }else if(biome===3){ // Volcanic frontier: lava fissures and scorched ground.
+  for(let i=0;i<18;i++){let x=(i*137+80)%W,y=(i*239+120)%H;ctx.strokeStyle='#c04e2d';ctx.globalAlpha=.48;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+35,y+18);ctx.lineTo(x+18,y+58);ctx.stroke();ctx.strokeStyle='#f0a04b';ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1}
+  for(let i=0;i<70;i++){let x=(i*97+33)%W,y=(i*157+60)%H;ctx.fillStyle='#292b29';ctx.beginPath();ctx.moveTo(x-9,y+6);ctx.lineTo(x-3,y-9);ctx.lineTo(x+10,y-4);ctx.lineTo(x+13,y+8);ctx.closePath();ctx.fill()}
+ }else if(biome===4){ // Frozen border: snowdrifts and ice shards.
+  for(let i=0;i<95;i++){let x=(i*113+27)%W,y=(i*197+88)%H;ctx.fillStyle='#d9e3dc';ctx.globalAlpha=.24;ctx.beginPath();ctx.ellipse(x,y,18+(i%4)*5,6+(i%3)*3,.2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;if(i%4===0){ctx.fillStyle='#9db9bd';ctx.beginPath();ctx.moveTo(x,y-17);ctx.lineTo(x+7,y+8);ctx.lineTo(x-7,y+8);ctx.closePath();ctx.fill()}}
+ }
+ // Large, unmistakable regional landmarks, different on every campaign map.
+ if(biome===0){ // Plains: wheat fields and a broad river ford.
+  for(let i=0;i<24;i++){let x=(i*211+100)%W,y=(i*307+180)%H;ctx.strokeStyle='#c2ad61';ctx.globalAlpha=.38;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+18,y-25);ctx.moveTo(x+7,y+3);ctx.lineTo(x+26,y-19);ctx.stroke();ctx.globalAlpha=1}
+ }else if(biome===1){ // Forest: ancient trees with broad canopies and fern clearings.
+  for(let i=0;i<48;i++){let x=(i*181+120)%W,y=(i*293+170)%H;ctx.fillStyle='#1b3328';ctx.beginPath();ctx.arc(x,y,25+(i%3)*7,0,Math.PI*2);ctx.fill();ctx.fillStyle=i%2?'#376747':'#477b50';ctx.beginPath();ctx.arc(x-5,y-7,19+(i%3)*6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9ab16a';ctx.globalAlpha=.35;ctx.fillRect(x-8,y-18,5,4);ctx.globalAlpha=1}
+ }else if(biome===2){ // Ruins: huge broken circular temple foundations.
+  for(let i=0;i<6;i++){let x=250+(i%3)*610,y=360+Math.floor(i/3)*1250;ctx.strokeStyle='#c0b59a';ctx.lineWidth=17;ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(x,y,92,0,Math.PI*1.72);ctx.stroke();ctx.globalAlpha=1;for(let k=0;k<5;k++){let a=k*1.05;ctx.fillStyle='#aaa18a';ctx.fillRect(x+Math.cos(a)*92-10,y+Math.sin(a)*92-15,20,30)}}
+ }else if(biome===3){ // Volcano: glowing lava pools.
+  for(let i=0;i<9;i++){let x=(i*197+160)%W,y=(i*337+260)%H;ctx.fillStyle='#251b1b';ctx.beginPath();ctx.ellipse(x,y,74,32,.35,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d34c28';ctx.beginPath();ctx.ellipse(x,y,55,18,.35,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffb04e';ctx.globalAlpha=.8;ctx.beginPath();ctx.ellipse(x-9,y-3,24,6,.35,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+ }else{ // Frozen border: ice lakes and crystalline ridges.
+  for(let i=0;i<12;i++){let x=(i*151+110)%W,y=(i*271+180)%H;ctx.fillStyle='#729ba5';ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(x,y,62,28,-.35,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e2f5f4';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-38,y+4);ctx.lineTo(x+42,y-8);ctx.moveTo(x-8,y-22);ctx.lineTo(x+12,y+22);ctx.stroke();ctx.globalAlpha=1}}
+ // ISOMETRIC WORLD PASS: raised landforms, layered props and region-specific silhouettes.
+ // These details are drawn in world space, so they remain consistent while the camera follows the commander.
+ const isoPoly=(pts,fill,stroke=null,lw=2)=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}};
+ const hill=(x,y,rx,ry,h,top,side,edge)=>{
+  // flattened diamond plateau with a visible front/side cliff face
+  isoPoly([[x-rx,y],[x-rx*.55,y+ry*.55],[x,y+ry],[x+rx*.55,y+ry*.55],[x+rx,y],[x+rx*.55,y-ry*.55],[x,y-ry],[x-rx*.55,y-ry*.55]],side);
+  isoPoly([[x-rx*.55,y+ry*.55],[x,y+ry],[x+rx*.55,y+ry*.55],[x+rx*.55,y+ry*.55+h],[x,y+ry+h],[x-rx*.55,y+ry*.55+h]],edge);
+  isoPoly([[x-rx,y-h*.05],[x-rx*.55,y-ry*.55-h*.12],[x,y-ry-h*.22],[x+rx*.55,y-ry*.55-h*.12],[x+rx,y],[x+rx*.55,y+ry*.55],[x,y+ry],[x-rx*.55,y+ry*.55]],top,'#1b211b88',3);
+  ctx.globalAlpha=.22;ctx.strokeStyle='#fff0c4';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-rx*.48,y-ry*.5-h*.08);ctx.lineTo(x,y-ry*.88-h*.16);ctx.lineTo(x+rx*.38,y-ry*.48-h*.08);ctx.stroke();ctx.globalAlpha=1;
+ };
+ const pine=(x,y,r,shade)=>{
+  ctx.fillStyle='#17231dcc';ctx.beginPath();ctx.ellipse(x+5,y+13,r*1.1,r*.48,.15,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#49372a';ctx.fillRect(x-4,y-r*.05,8,r*.72);
+  for(let k=0;k<3;k++){let yy=y-r*.95+k*r*.48,rr=r*(.72-k*.12);isoPoly([[x,yy-r*.6],[x-rr,yy+rr*.55],[x+rr,yy+rr*.55]],shade[k%shade.length]);}
+  ctx.fillStyle='#a5b47a66';ctx.beginPath();ctx.arc(x-r*.16,y-r*.53,r*.14,0,Math.PI*2);ctx.fill();
+ };
+ const stone=(x,y,w,h)=>{isoPoly([[x-w,y],[x-w*.55,y-h],[x+w*.55,y-h],[x+w,y],[x+w*.55,y+h*.32],[x-w*.55,y+h*.32]],'#827e6b','#373b35',2);isoPoly([[x-w*.55,y-h],[x,y-h*1.35],[x+w*.55,y-h],[x+w,y],[x,y+h*.18],[x-w,y]],'#b2a88b','#4a493f',2)};
+ // Raised ridges form a readable horizon and create lanes around the battlefield.
+ const ridgeSets=[
+  [[270,620,170,75,30,'#8a875b','#696b49','#4c5038'],[1470,1320,190,82,42,'#857d56','#676044','#474331'],[920,1940,180,76,32,'#8a8058','#6a6245','#4a4534']],
+  [[260,560,180,90,54,'#426d4b','#31543b','#203c2c'],[1450,980,210,100,64,'#3b6546','#2c4c36','#1e3428'],[900,1840,190,90,58,'#47764d','#31543a','#20392b']],
+  [[300,520,180,82,60,'#a69b7d','#827b68','#56564d'],[1450,1260,220,95,72,'#a99d7f','#827968','#56564d'],[840,1910,200,90,58,'#b4a98b','#89816e','#5e5b50']],
+  [[300,640,190,88,68,'#69473b','#50352e','#302725'],[1470,1180,220,100,82,'#754638','#57352d','#302522'],[900,1900,190,90,70,'#704638','#50332c','#2b2523']],
+  [[300,580,190,90,60,'#d7e4dc','#a9c1bd','#718f91'],[1450,1190,220,100,72,'#d9e7e4','#adc7c8','#6d929a'],[880,1900,190,88,60,'#d7e4df','#a9c0bd','#6c888b']]
+ ];
+ ridgeSets[biome].forEach(a=>hill(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7]));
+ // The five regions get different silhouettes, not just a palette tint.
+ if(biome===0){
+  // Plains: wheat terraces, hedgerows, a timber bridge and a watchtower.
+  for(let i=0;i<34;i++){let x=100+(i*193)%1580,y=220+(i*277)%1740;if(Math.abs(x-1260)<170)continue;ctx.strokeStyle=i%2?'#d2b96b':'#9b9b58';ctx.lineWidth=3;ctx.globalAlpha=.55;for(let j=0;j<4;j++){ctx.beginPath();ctx.moveTo(x+j*8,y+12);ctx.lineTo(x+j*8-5,y-12-(j%2)*5);ctx.stroke()}ctx.globalAlpha=1}
+  // bridge across the river
+  isoPoly([[1110,1015],[1280,950],[1395,1012],[1215,1080]],'#5a4530','#2a2822',5);for(let i=0;i<9;i++){let x=1125+i*30,y=1010-i*14;ctx.strokeStyle='#c19a5e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+15,y+35);ctx.stroke()}
+  hill(780,720,105,46,24,'#8d885b','#706b48','#4d5039');
+ }else if(biome===1){
+  // Ancient forest: dense layered pine groves around a sacred stone ring.
+  for(let i=0;i<76;i++){let x=70+(i*211)%1660,y=170+(i*307)%1900;if(Math.abs(x-900)<220&&Math.abs(y-1100)<250)continue;pine(x,y,24+(i%4)*7,['#254b36','#315e40','#42754a'])}
+  for(let i=0;i<8;i++){let a=i*Math.PI/4,x=900+Math.cos(a)*125,y=1120+Math.sin(a)*58;stone(x,y,18,24)}
+  ctx.strokeStyle='#8eb47b';ctx.globalAlpha=.35;ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(900,1120,155,82,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+ }else if(biome===2){
+  // Imperial ruins: broken aqueduct, fallen columns and monumental stairs.
+  for(let i=0;i<9;i++){let x=160+i*175,y=720+(i%2)*38;ctx.fillStyle='#5e5a50';ctx.fillRect(x,y,22,92);ctx.fillStyle='#b0a58a';ctx.fillRect(x-7,y-10,36,13);ctx.fillRect(x-4,y+84,30,12);if(i%3!==1){ctx.fillStyle='#c0b59b';ctx.fillRect(x+17,y+5,118,12)}}
+  for(let i=0;i<7;i++){let x=530+i*34,y=1510+i*4;isoPoly([[x,y],[x+155,y-55],[x+174,y-44],[x+18,y+13]],'#9b927d','#514e45',2)}
+  stone(1270,570,65,58);stone(1370,620,48,42);
+ }else if(biome===3){
+  // Volcanic lands: basalt ridges, glowing vents and a black-stone causeway.
+  for(let i=0;i<22;i++){let x=(i*173+90)%W,y=(i*293+170)%H;isoPoly([[x-25,y+8],[x-8,y-28],[x+13,y-35],[x+32,y+4],[x+15,y+25]],'#272a28','#171b1b',3);ctx.strokeStyle='#ff8a3c';ctx.globalAlpha=.8;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-5,y+5);ctx.lineTo(x+7,y-12);ctx.lineTo(x+17,y-18);ctx.stroke();ctx.globalAlpha=1}
+  for(let i=0;i<13;i++){let x=180+i*112,y=1080+(i%3)*16;ctx.fillStyle='#d54c28';ctx.globalAlpha=.25;ctx.beginPath();ctx.ellipse(x,y,38,12,.1,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#f6a14b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-22,y);ctx.lineTo(x+22,y-4);ctx.stroke()}
+  hill(900,430,210,92,95,'#634136','#4b302b','#292423');
+ }else{
+  // Frozen frontier: ice shelves, snow banks and a monumental frozen arch.
+  for(let i=0;i<28;i++){let x=(i*151+110)%W,y=(i*269+150)%H;isoPoly([[x-22,y+8],[x-5,y-32],[x+12,y-44],[x+31,y+4],[x+10,y+23]],'#a8c9ca','#557d85',2);ctx.strokeStyle='#efffff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-4,y-23);ctx.lineTo(x+8,y+6);ctx.stroke()}
+  for(let i=0;i<6;i++){let x=390+i*190,y=1020+(i%2)*70;ctx.fillStyle='#6b9299';ctx.fillRect(x,y,18,100);ctx.fillStyle='#d7e8e4';ctx.fillRect(x-8,y-10,34,14)}
+  ctx.strokeStyle='#dff6f4';ctx.lineWidth=18;ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(900,1180,150,Math.PI,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+ }
+ // Scattered lanterns and banners give the map a lived-in scale.
+ for(let i=0;i<12;i++){let x=180+(i*137)%1440,y=280+(i*311)%1600;ctx.fillStyle='#29251f';ctx.fillRect(x-3,y-20,6,26);ctx.fillStyle=biome===3?'#ff8b42':biome===4?'#b8eaff':'#f3c878';ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(x,y-24,6,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#e6b86a22';ctx.beginPath();ctx.arc(x,y-24,18,0,Math.PI*2);ctx.fill()}
+ // World boundary markers.
+ ctx.strokeStyle='#b49b65';ctx.lineWidth=9;ctx.strokeRect(4,4,W-8,H-8);
+ ctx.strokeStyle='#756d4d';ctx.lineWidth=3;ctx.strokeRect(14,14,W-28,H-28);
+}
+function drawUnit(u,kind='infantry',isEnemy=false,isBoss=false){
+ const x=Math.round(u.x),y=Math.round(u.y),s=isBoss?2.9:kind==='cavalry'?1.95:1.85;
+ const phase=(u.anim||0)*.22,step=(u.moving?Math.sin(phase)*2.8:Math.sin(phase*.45)*.55);
+ const dark=isEnemy?'#171a20':'#211817',metal=isEnemy?'#66717a':'#b7a16d';
+ const cloth=isEnemy?(kind==='archer'?'#344d5c':kind==='lancer'?'#4a354f':'#343b47'):kind==='archer'?'#46583b':kind==='lancer'?'#3f526e':kind==='medic'?'#3d8055':kind==='assassin'?'#29243b':'#702b28';
+ const skin=isEnemy?'#98745d':'#c49b78',gold='#d4ad68';
+ const grad=(x0,y0,x1,y1,stops)=>{let g=ctx.createLinearGradient(x0,y0,x1,y1);for(const [p,c] of stops)g.addColorStop(p,c);return g};
+ // Ground shadow and team selection aura
+ ctx.save();
+ ctx.fillStyle='#08090bb0';ctx.beginPath();ctx.ellipse(x,y+15*s,15*s,5*s,0,0,Math.PI*2);ctx.fill();
+ ctx.globalAlpha=isEnemy?.12:.22;ctx.strokeStyle=isEnemy?'#c94d43':'#e7c56e';ctx.lineWidth=2;
+ ctx.beginPath();ctx.ellipse(x,y+13*s,18*s,6*s,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+ // Flowing cloak behind the body
+ ctx.fillStyle=grad(x-12*s,y-9*s,x+8*s,y+13*s,[[0,isEnemy?'#292f3a':'#a44232'],[.55,cloth],[1,'#171719']]);
+ ctx.beginPath();ctx.moveTo(x-5*s,y-8*s);ctx.quadraticCurveTo(x-17*s,y-4*s,x-16*s,y+11*s);ctx.lineTo(x-4*s,y+8*s);ctx.lineTo(x+2*s,y-5*s);ctx.closePath();ctx.fill();
+ // Horse body and neck for cavalry
+ if(kind==='cavalry'){
+  ctx.fillStyle=grad(x-15*s,y-8*s,x+12*s,y+8*s,[[0,'#241a16'],[.45,'#80563a'],[1,'#33251e']]);
+  ctx.beginPath();ctx.ellipse(x+1*s,y+1*s,15*s,7*s,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x+8*s,y-3*s);ctx.lineTo(x+14*s,y-13*s);ctx.lineTo(x+18*s,y-12*s);ctx.lineTo(x+13*s,y+1*s);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#171515';ctx.fillRect(x-9*s,y+5*s,3*s,8*s+step);ctx.fillRect(x+8*s,y+5*s,3*s,8*s-step);
+  ctx.fillStyle='#c19a65';ctx.fillRect(x+14*s,y-13*s,3*s,2*s);
+ }
+ // Legs, boots and greaves
+ ctx.fillStyle=dark;ctx.fillRect(x-5*s,y+4*s,4*s,9*s+step);ctx.fillRect(x+2*s,y+4*s,4*s,9*s-step);
+ ctx.fillStyle=grad(x,y+5*s,x,y+13*s,[[0,'#82745d'],[1,'#302723']]);ctx.fillRect(x-6*s,y+8*s+step,6*s,4*s);ctx.fillRect(x+1*s,y+8*s-step,6*s,4*s);
+ ctx.fillStyle='#a88c5b';ctx.fillRect(x-5*s,y+5*s,4*s,2*s);ctx.fillRect(x+2*s,y+5*s,4*s,2*s);
+ // Torso silhouette and layered cuirass
+ ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(x-7*s,y-9*s);ctx.lineTo(x+7*s,y-9*s);ctx.lineTo(x+8*s,y+6*s);ctx.lineTo(x-8*s,y+6*s);ctx.closePath();ctx.fill();
+ ctx.fillStyle=grad(x-7*s,y-9*s,x+8*s,y+6*s,[[0,isEnemy?'#79818a':'#d0b77e'],[.3,metal],[.7,isEnemy?'#39414b':'#776044'],[1,'#292321']]);
+ ctx.beginPath();ctx.moveTo(x-6*s,y-8*s);ctx.lineTo(x+6*s,y-8*s);ctx.lineTo(x+7*s,y+4*s);ctx.lineTo(x-7*s,y+4*s);ctx.closePath();ctx.fill();
+ // Chest plates and rivets
+ ctx.strokeStyle=isEnemy?'#aab0b5':'#e6d09a';ctx.lineWidth=1.2*s;ctx.beginPath();ctx.moveTo(x,y-7*s);ctx.lineTo(x,y+3*s);ctx.moveTo(x-5*s,y-2*s);ctx.lineTo(x+5*s,y-2*s);ctx.stroke();
+ for(let k=-1;k<=1;k++){ctx.fillStyle='#ead7a0';ctx.beginPath();ctx.arc(x+k*4*s,y-5*s,0.65*s,0,Math.PI*2);ctx.fill()}
+ ctx.fillStyle=cloth;ctx.fillRect(x-7*s,y+3*s,14*s,3*s);
+ ctx.fillStyle=gold;ctx.fillRect(x-7*s,y+2*s,14*s,1.3*s);
+ // Shoulder pauldrons
+ ctx.fillStyle=grad(x-9*s,y-8*s,x+9*s,y-3*s,[[0,'#302820'],[.45,metal],[1,'#39302a']]);
+ ctx.beginPath();ctx.ellipse(x-7*s,y-7*s,4*s,3*s,-.2,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(x+7*s,y-7*s,4*s,3*s,.2,0,Math.PI*2);ctx.fill();
+ // Neck, face and helmet
+ ctx.fillStyle=skin;ctx.fillRect(x-3*s,y-12*s,6*s,5*s);
+ ctx.fillStyle=grad(x-6*s,y-17*s,x+6*s,y-10*s,[[0,'#ead6a9'],[.5,skin],[1,'#5b4034']]);
+ ctx.beginPath();ctx.ellipse(x,y-14*s,4.2*s,4.8*s,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=dark;ctx.fillRect(x-4*s,y-14*s,8*s,1.2*s);
+ ctx.fillStyle=grad(x-7*s,y-19*s,x+7*s,y-11*s,[[0,'#f1d89a'],[.3,metal],[.7,isEnemy?'#424b56':'#8c7043'],[1,'#242326']]);
+ ctx.beginPath();ctx.moveTo(x-7*s,y-13*s);ctx.lineTo(x-6*s,y-19*s);ctx.quadraticCurveTo(x,y-23*s,x+6*s,y-19*s);ctx.lineTo(x+7*s,y-13*s);ctx.lineTo(x,y-15*s);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#17191d';ctx.lineWidth=1.2*s;ctx.beginPath();ctx.moveTo(x-4*s,y-15*s);ctx.lineTo(x+4*s,y-15*s);ctx.stroke();
+ // Crest / horns
+ if(isEnemy){
+  ctx.fillStyle='#b8b1a3';ctx.beginPath();ctx.moveTo(x-6*s,y-17*s);ctx.lineTo(x-12*s,y-23*s);ctx.lineTo(x-8*s,y-14*s);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(x+6*s,y-17*s);ctx.lineTo(x+12*s,y-23*s);ctx.lineTo(x+8*s,y-14*s);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#58616b';ctx.beginPath();ctx.ellipse(x,y-20*s,5*s,2.4*s,0,Math.PI,Math.PI*2);ctx.fill();
+  if(kind==='medic'){ctx.fillStyle='#8fe0a0';ctx.fillRect(x-2*s,y-5*s,4*s,10*s);ctx.fillRect(x-5*s,y-2*s,10*s,4*s)}
+  if(kind==='assassin'){ctx.fillStyle='#241b35';ctx.beginPath();ctx.moveTo(x-7*s,y-18*s);ctx.lineTo(x,y-27*s);ctx.lineTo(x+7*s,y-18*s);ctx.lineTo(x+5*s,y-11*s);ctx.lineTo(x-5*s,y-11*s);ctx.closePath();ctx.fill();ctx.strokeStyle='#c2a0ed';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-4*s,y-14*s);ctx.lineTo(x+4*s,y-14*s);ctx.stroke()}
+ }else{
+  ctx.fillStyle=grad(x,y-27*s,x,y-17*s,[[0,'#f1d18a'],[1,'#8e2924']]);
+  ctx.beginPath();ctx.moveTo(x-2*s,y-17*s);ctx.quadraticCurveTo(x-8*s,y-25*s,x-3*s,y-29*s);ctx.quadraticCurveTo(x+2*s,y-26*s,x+3*s,y-17*s);ctx.closePath();ctx.fill();
+ }
+ // Commandant appearance evolves with equipped gear (allies/enemies keep their own silhouettes).
+ if(!isEnemy&&kind==='hero'){
+  const armor=GEAR.find(g=>g.id===equipped.armor),helm=GEAR.find(g=>g.id===equipped.helmet),weapon=GEAR.find(g=>g.id===equipped.weapon);
+  if(armor){ctx.strokeStyle=armor.id==='obsidian_plate'?'#9b83b9':armor.id==='royal_plate'?'#e4d4ad':'#9db4b5';ctx.lineWidth=2.2*s;ctx.strokeRect(x-8*s,y-9*s,16*s,15*s);ctx.fillStyle=armor.id==='obsidian_plate'?'#55435f55':'#e5e0c044';ctx.fillRect(x-7*s,y-8*s,14*s,12*s)}
+  if(helm){ctx.fillStyle=helm.id==='marble_helm'?'#d8d0bb': '#d6a64f';ctx.fillRect(x-7*s,y-20*s,14*s,4*s);ctx.fillStyle='#f1d89a';ctx.fillRect(x-1*s,y-23*s,2*s,4*s)}
+  if(weapon){ctx.strokeStyle=weapon.id==='ember_blade'?'#ff8b45':weapon.id==='icebreaker'?'#a8e7ff':'#e9dfc2';ctx.lineWidth=2.8*s;ctx.beginPath();ctx.moveTo(x+7*s,y+3*s);ctx.lineTo(x+17*s,y-16*s);ctx.stroke();if(weapon.id==='ember_blade'||weapon.id==='icebreaker'){ctx.globalAlpha=.35;ctx.fillStyle=weapon.id==='ember_blade'?'#ff6a2a':'#8deaff';ctx.beginPath();ctx.arc(x+17*s,y-16*s,5*s,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}}
+ }
+ // Shield with bevel, boss and emblem
+ ctx.fillStyle='#111317';ctx.beginPath();ctx.moveTo(x-13*s,y-7*s);ctx.lineTo(x-7*s,y-9*s);ctx.lineTo(x-6*s,y+5*s);ctx.lineTo(x-10*s,y+10*s);ctx.lineTo(x-14*s,y+5*s);ctx.closePath();ctx.fill();
+ ctx.fillStyle=grad(x-13*s,y-8*s,x-6*s,y+8*s,[[0,isEnemy?'#5b6570':'#b94b35'],[.5,isEnemy?'#26303b':'#7b2525'],[1,'#211b1a']]);
+ ctx.beginPath();ctx.moveTo(x-12*s,y-6*s);ctx.lineTo(x-8*s,y-7*s);ctx.lineTo(x-7*s,y+4*s);ctx.lineTo(x-10*s,y+7*s);ctx.lineTo(x-12*s,y+4*s);ctx.closePath();ctx.fill();
+ ctx.strokeStyle=gold;ctx.lineWidth=.8*s;ctx.stroke();
+ ctx.fillStyle=gold;ctx.beginPath();ctx.arc(x-9.5*s,y,1.5*s,0,Math.PI*2);ctx.fill();
+
+ // Distinctive unit silhouettes and heraldry.
+ if(kind==='lancer'){
+  ctx.fillStyle=isEnemy?'#9b789e':'#d6e0e5';
+  ctx.beginPath();ctx.moveTo(x+10*s,y-8*s);ctx.lineTo(x+31*s,y-37*s);ctx.lineTo(x+27*s,y-10*s);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=isEnemy?'#b98bc0':'#e3d3a5';ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(x+12*s,y+4*s);ctx.lineTo(x+29*s,y-35*s);ctx.stroke();
+  ctx.fillStyle=isEnemy?'#74416f':'#31577a';ctx.fillRect(x-5*s,y-22*s,10*s,3*s);
+ }
+ if(kind==='medic'){
+  ctx.fillStyle='#e7d8b5';ctx.fillRect(x-2*s,y-20*s,4*s,12*s);ctx.fillRect(x-6*s,y-16*s,12*s,4*s);
+  ctx.strokeStyle='#e7d8b5';ctx.lineWidth=1.5*s;ctx.beginPath();ctx.arc(x,y-14*s,7*s,0,Math.PI*2);ctx.stroke();
+ }
+ // Weapon: sword or bow with metallic highlights
+ const swing=u.swing>0?Math.sin((1-u.swing/10)*Math.PI)*20:Math.sin((u.anim||0)*.32)*(u.attacking?4:1);
+ if(kind==='archer'){
+  ctx.strokeStyle='#b78b54';ctx.lineWidth=1.8*s;ctx.beginPath();ctx.arc(x+10*s,y-2*s,7*s,-1.2,1.2);ctx.stroke();
+  ctx.strokeStyle='#ead5a2';ctx.lineWidth=.7*s;ctx.beginPath();ctx.moveTo(x+10*s,y-9*s);ctx.lineTo(x+10*s,y+5*s);ctx.stroke();
+ }else{
+  ctx.strokeStyle='#17191d';ctx.lineWidth=3.2*s;ctx.beginPath();ctx.moveTo(x+6*s,y+4*s);ctx.lineTo(x+(13+swing*.08)*s,y-11*s);ctx.stroke();
+  ctx.strokeStyle=grad(x+7*s,y+3*s,x+14*s,y-12*s,[[0,'#777d83'],[.4,'#f0e5c9'],[1,'#8c9298']]);ctx.lineWidth=1.8*s;ctx.beginPath();ctx.moveTo(x+7*s,y+3*s);ctx.lineTo(x+(13+swing*.08)*s,y-11*s);ctx.stroke();
+  ctx.strokeStyle=gold;ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(x+4*s,y+1*s);ctx.lineTo(x+10*s,y+5*s);ctx.stroke();
+ }
+ // Boss crown, aura and label
+ if(isBoss){
+  ctx.strokeStyle='#e2a34e';ctx.lineWidth=2.2;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(x,y,25*s/2,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+  ctx.fillStyle='#e8bd70';ctx.font=`bold ${Math.max(10,9*s)}px system-ui`;ctx.textAlign='center';ctx.fillText('BOSS',x,y-28*s);
+  ctx.fillStyle='#e6b75f';ctx.beginPath();ctx.moveTo(x-12*s,y-20*s);ctx.lineTo(x-9*s,y-30*s);ctx.lineTo(x-3*s,y-23*s);ctx.lineTo(x+3*s,y-32*s);ctx.lineTo(x+10*s,y-20*s);ctx.closePath();ctx.fill();
+ }
+ if(u.hit>0){ctx.fillStyle='#fff0c4';ctx.globalAlpha=Math.min(1,u.hit/8);ctx.beginPath();ctx.arc(x,y,17*s,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+ ctx.restore();
+}
+let camera={x:0,y:0};
+function draw(){
+ camera.x=hero.x;camera.y=hero.y;
+ camera.x=Math.max(VIEW_W/2,Math.min(W-VIEW_W/2,camera.x));camera.y=Math.max(VIEW_H/2,Math.min(H-VIEW_H/2,camera.y));
+ ctx.clearRect(0,0,VIEW_W,VIEW_H);
+ ctx.save();
+ if(screenShake>0){ctx.translate(rand(-screenShake,screenShake),rand(-screenShake,screenShake));}
+ // Slightly elevated, oblique camera: compress depth and add a subtle diagonal.
+ ctx.translate(VIEW_W/2,VIEW_H/2);
+ ctx.transform(1,.12,-.06,.82,0,0);
+ ctx.translate(-camera.x,-camera.y);
+ ctx.save();ctx.filter=['none','saturate(1.22) hue-rotate(12deg) brightness(.88)','grayscale(.48) sepia(.30) contrast(1.08)','sepia(.52) saturate(1.65) hue-rotate(330deg) brightness(.82)','saturate(.55) hue-rotate(155deg) brightness(1.18)'][mapIndex%5];terrain();ctx.restore();
+ // Capturable strategic locations: pixel-art palisade, banner and ownership ring.
+ outposts.forEach(o=>{
+  const col=o.owner==='player'?'#d8bd73':o.owner==='enemy'?'#9a5142':'#9a9b83';
+  ctx.fillStyle='#263126';ctx.fillRect(o.x-42,o.y-28,84,56);
+  ctx.fillStyle='#806b48';ctx.fillRect(o.x-38,o.y-24,76,48);
+  ctx.fillStyle='#c2a56a';ctx.fillRect(o.x-31,o.y-18,62,36);
+  ctx.fillStyle='#4b5c3e';ctx.fillRect(o.x-25,o.y-13,50,26);
+  for(let k=-1;k<=1;k++){ctx.fillStyle='#d2bd86';ctx.fillRect(o.x+k*24-3,o.y-31,6,12)}
+  ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.arc(o.x,o.y,48,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle=col;ctx.fillRect(o.x-2,o.y-55,4,25);
+  ctx.beginPath();ctx.moveTo(o.x+2,o.y-54);ctx.lineTo(o.x+25,o.y-48);ctx.lineTo(o.x+2,o.y-40);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f4e4bc';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(o.name,o.x,o.y+68);
+  if(o.owner!=='player'&&o.progress>0){ctx.fillStyle='#20251d';ctx.fillRect(o.x-32,o.y+76,64,6);ctx.fillStyle='#e2c477';ctx.fillRect(o.x-32,o.y+76,64*clamp(o.progress/100,0,1),6)}
+ });
+ // Enemy camps are destructible objectives; destroying them weakens the regional hold.
+ camps.forEach(c=>{if(c.hp<=0)return;ctx.fillStyle='#211e19aa';ctx.fillRect(c.x-48,c.y-31,96,62);ctx.fillStyle=mapIndex%5===3?'#5c382c':'#76583b';ctx.fillRect(c.x-43,c.y-27,86,54);ctx.fillStyle='#a78b5a';ctx.fillRect(c.x-37,c.y-22,74,44);for(let k=-1;k<=1;k++){ctx.fillStyle='#4b3929';ctx.fillRect(c.x+k*27-4,c.y-35,8,22)}ctx.fillStyle='#c94f42';ctx.fillRect(c.x-3,c.y-58,6,30);ctx.fillStyle='#d96a52';ctx.beginPath();ctx.moveTo(c.x+3,c.y-57);ctx.lineTo(c.x+28,c.y-50);ctx.lineTo(c.x+3,c.y-42);ctx.closePath();ctx.fill();ctx.fillStyle='#1c211a';ctx.fillRect(c.x-35,c.y+39,70,6);ctx.fillStyle='#d65d4b';ctx.fillRect(c.x-35,c.y+39,70*clamp(c.hp/c.max,0,1),6);ctx.fillStyle='#f2dfb6';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(c.name,c.x,c.y+59)});
+ // Boss attack telegraphs: danger zones are visible before impact.
+ enemies.filter(e=>e.boss&&e.telegraph>0).forEach(e=>{
+  const pulse=.5+.5*Math.sin(frame*.45);
+  ctx.save();ctx.globalAlpha=.28+.25*pulse;ctx.fillStyle=e.phase==='slam'?'#f04e3e':'#f3b342';
+  ctx.beginPath();ctx.arc(e.phase==='slam'?e.targetX:e.x,e.phase==='slam'?e.targetY:e.y,e.phase==='slam'?115:48,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.9;ctx.strokeStyle=e.phase==='slam'?'#ff8b67':'#ffe08a';ctx.lineWidth=5;ctx.setLineDash([12,8]);
+  ctx.beginPath();ctx.arc(e.phase==='slam'?e.targetX:e.x,e.phase==='slam'?e.targetY:e.y,e.phase==='slam'?115:48,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+ });
+ // pickups
+ pickups.forEach(p=>{ctx.fillStyle=p.type==='coin'?'#e4bf62':p.type==='stone'?'#9ca8b5':'#d94b55';ctx.beginPath();ctx.arc(p.x,p.y,p.type==='stone'?9:8,0,7);ctx.fill();ctx.fillStyle='#fff0b7';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(p.type==='coin'?'$':p.type==='stone'?'●':'♥',p.x,p.y+4)});
+ // sparks, dust and arrows
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/18);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);ctx.globalAlpha=1});
+ combatFx.forEach(f=>{let t=1-f.life/f.max;ctx.save();ctx.globalAlpha=Math.max(0,f.life/f.max);if(f.type==='slash'){ctx.translate(f.x,f.y);ctx.rotate(f.angle);ctx.strokeStyle=f.color;ctx.lineWidth=4*(1-t)+1;ctx.beginPath();ctx.arc(0,0,13+t*19,-1.05,1.05);ctx.stroke();ctx.strokeStyle='#fff0c2';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,17+t*16,-.9,.9);ctx.stroke()}else if(f.type==='ring'){ctx.strokeStyle=f.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.radius*(.45+t*.8),0,Math.PI*2);ctx.stroke()}else if(f.type==='number'){ctx.fillStyle=f.color;ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(f.text,f.x,f.y-t*27)}ctx.restore()});
+ projectiles.forEach(p=>{ctx.strokeStyle='#ead8a2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*3,p.y-p.vy*3);ctx.stroke()});
+ // Depth-sorted armies: characters lower on the map are drawn in front.
+ const actors=[
+  ...enemies.map(e=>({u:e,enemy:true})),
+  ...units.map(u=>({u,enemy:false})),
+  {u:hero,enemy:false,commander:true}
+ ].sort((a,b)=>a.u.y-b.u.y);
+ actors.forEach(({u,enemy,commander})=>{
+  if(enemy){let w=u.boss?58:u.elite?38:30;ctx.fillStyle=u.type==='medic'?'#4c9b68':u.type==='assassin'?'#4b3b66':'#241a16';ctx.fillRect(u.x-w/2,u.y-27,w,5);ctx.fillStyle=u.boss?'#e6a54d':u.elite?'#b57be8':'#d65d4b';ctx.fillRect(u.x-w/2,u.y-27,w*clamp(u.hp/u.max,0,1),5)}
+  drawUnit(u,commander?'hero':enemy?(u.type==='boss'||u.type==='brute'?'brute':u.type==='archer'?'archer':u.type==='lancer'?'lancer':u.type==='medic'?'medic':u.type==='assassin'?'assassin':'infantry'):(u.type||'infantry'),!!enemy,!!u.boss);
+  if(commander){ctx.strokeStyle='#f0d99a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(u.x,u.y,23,0,7);ctx.stroke();ctx.fillStyle='#fff2ca';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('COMMANDANT',u.x,u.y-34)}
+ });
+ ctx.restore();
+ // Minimal compass/map indicator in screen space.
+ ctx.fillStyle='#1b241dcc';ctx.fillRect(VIEW_W-104,12,88,48);
+ ctx.strokeStyle='#c8a665';ctx.lineWidth=1.5;ctx.strokeRect(VIEW_W-104,12,88,48);
+ ctx.fillStyle='#e7d19a';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('CARTE',VIEW_W-60,27);
+ ctx.fillStyle='#82936a';ctx.fillRect(VIEW_W-94,34,68,16);
+ ctx.fillStyle='#e5c27c';ctx.fillRect(VIEW_W-94+(hero.x/W)*64-2,34+(hero.y/H)*12-2,5,5);
+ if(paused&&!dead){ctx.fillStyle='#10160dcc';ctx.fillRect(150,315,300,90);ctx.fillStyle='#f0d99a';ctx.font='bold 28px system-ui';ctx.textAlign='center';ctx.fillText('PAUSE',300,370)}
+}
+function nearest(x,y,range=1e9){let best=null,d=range;for(const e of enemies){let q=Math.hypot(e.x-x,e.y-y);if(q<d){d=q;best=e}}return best}
+function moveToward(a,b,s,dt){let d=Math.hypot(b.x-a.x,b.y-a.y)||1;a.x+=(b.x-a.x)/d*s*dt;a.y+=(b.y-a.y)/d*s*dt}
+function chooseReward(){
+ paused=true;
+ const pool=[
+  {icon:'⚔️',name:'Lames affûtées',desc:'+1 niveau de dégâts pour la légion',rarity:'COMMUNE',weight:34,apply(){upgrades.attack++;}},
+  {icon:'🛡️',name:'Armures renforcées',desc:'+25 PV max et soin de 25 PV',rarity:'COMMUNE',weight:34,apply(){hero.maxHp+=25;hero.hp=Math.min(hero.maxHp,hero.hp+25);upgrades.armor++;}},
+  {icon:'👥',name:'Renforts',desc:'+2 légionnaires immédiatement',rarity:'COMMUNE',weight:30,apply(){for(let i=0;i<2;i++)units.push(makeUnit('infantry',hero.x+rand(-30,30),hero.y+rand(-30,30)));}},
+  {icon:'🏹',name:'Recrues archères',desc:'+1 archer dans ta troupe',rarity:'COMMUNE',weight:28,apply(){units.push(makeUnit('archer',hero.x+rand(-25,25),hero.y+rand(-25,25)));}},
+  {icon:'🔱',name:'Lanciers',desc:'+2 lanciers résistants et puissants au corps à corps',rarity:'RARE',weight:17,apply(){for(let i=0;i<2;i++)units.push(makeUnit('lancer',hero.x+rand(-25,25),hero.y+rand(-25,25)));}},
+  {icon:'✚',name:'Médecin de campagne',desc:'+1 médecin qui soigne les soldats proches',rarity:'RARE',weight:13,apply(){units.push(makeUnit('medic',hero.x+rand(-25,25),hero.y+rand(-25,25)));}},
+  {icon:'🪙',name:'Trésor de guerre',desc:'+100 pièces pour recruter ou améliorer',rarity:'RARE',weight:18,apply(){gold+=100;}},
+  {icon:'❤️',name:'Ravitaillement royal',desc:'Récupère 70 PV et +15 PV max',rarity:'RARE',weight:18,apply(){hero.maxHp+=15;hero.hp=Math.min(hero.maxHp,hero.hp+70);}},
+  {icon:'🐎',name:'Cavalerie alliée',desc:'+2 cavaliers rapides',rarity:'RARE',weight:16,apply(){for(let i=0;i<2;i++)units.push(makeUnit('cavalry',hero.x+rand(-25,25),hero.y+rand(-25,25)));}},
+  {icon:'🦅',name:'Œil du légat',desc:'Équipement permanent : portée et puissance des archers améliorées',rarity:'ÉPIQUE',weight:9,apply(){upgrades.attack+=2;units.filter(u=>u.type==='archer').forEach(u=>{u.maxHp+=12;u.hp+=12});}},
+  {icon:'🏛️',name:'Intendant impérial',desc:'Équipement permanent : revenus des territoires doublés',rarity:'ÉPIQUE',weight:9,apply(){upgrades.economy+=3;gold+=60;}},
+  {icon:'⚡',name:'Fureur de Mars',desc:'Synergie : +3 dégâts et +1 niveau d’armure',rarity:'ÉPIQUE',weight:8,apply(){upgrades.attack+=3;upgrades.armor++;}},
+  {icon:'👑',name:'Aigle impérial',desc:'Légendaire : +5 niveaux de dégâts, +3 armures et +150 pièces',rarity:'LÉGENDAIRE',weight:3,apply(){upgrades.attack+=5;upgrades.armor+=3;gold+=150;}},
+  {icon:'🔥',name:'Légion immortelle',desc:'Légendaire : +4 soldats, +2 archers et +100 PV max',rarity:'LÉGENDAIRE',weight:3,apply(){for(let i=0;i<4;i++)units.push(makeUnit('infantry',hero.x+rand(-35,35),hero.y+rand(-35,35)));for(let i=0;i<2;i++)units.push(makeUnit('archer',hero.x+rand(-35,35),hero.y+rand(-35,35)));hero.maxHp+=100;hero.hp=hero.maxHp;}}
+ ];
+ function drawCard(){let total=pool.reduce((s,c)=>s+c.weight,0),r=Math.random()*total;for(const c of pool){r-=c.weight;if(r<=0)return c}return pool[0]}
+ const chosen=[];while(chosen.length<3){let c=drawCard();if(!chosen.includes(c))chosen.push(c)}
+ $('cardOptions').innerHTML='';
+ chosen.forEach(c=>{let b=document.createElement('button');b.className='rewardCard';let colors={'COMMUNE':'#9da99a','RARE':'#62a9db','ÉPIQUE':'#bd83e6','LÉGENDAIRE':'#e6b84e'};b.style.borderColor=colors[c.rarity];b.style.background=`linear-gradient(110deg, ${colors[c.rarity]}22, #20271f)`;b.innerHTML=`<span class="em">${c.icon}</span><span><b>${c.name}</b><small>${c.desc}</small><small style="color:${colors[c.rarity]};font-weight:900;letter-spacing:1px">${c.rarity}</small></span>`;b.onclick=()=>{c.apply();$('cardChoice').style.display='none';paused=false;say(`${c.rarity} : ${c.name} !`);ui();save()};$('cardOptions').appendChild(b)});
+ $('cardChoice').style.display='flex';
+}
+function showClasses(){
+ paused=true;$('classOptions').innerHTML='';
+ const defs=[
+ {id:'centurion',icon:'🛡️',name:'CENTURION',desc:'Commandant équilibré. Cri de guerre : repousse les ennemis et réduit les dégâts reçus.',rarity:'ÉQUILIBRÉ'},
+ {id:'venator',icon:'🏹',name:'VÉNATEUR',desc:'Spécialiste à distance. Tir de barrage : inflige de lourds dégâts aux ennemis proches.',rarity:'OFFENSIF'},
+ {id:'medicus',icon:'⚕️',name:'MÉDECIN MILITAIRE',desc:'Plus résistant. Ralliement : soigne le commandant et toute la légion.',rarity:'SOUTIEN'}
+ ];
+ defs.forEach(c=>{let b=document.createElement('button');b.className='rewardCard';b.innerHTML=`<span class="em">${c.icon}</span><span><b>${c.name}</b><small>${c.desc}</small><small style="color:#e5c27c;font-weight:900">${c.rarity}</small></span>`;b.onclick=()=>{commanderClass=c.id;classChosen=true;if(c.id==='medicus'){hero.maxHp+=35;hero.hp=hero.maxHp}else if(c.id==='venator'){upgrades.attack++} $('classChoice').style.display='none';paused=false;say(`${c.name} prend le commandement !`);ui();save()};$('classOptions').appendChild(b)});
+ $('classChoice').style.display='flex';
+}
+function useSkill(){
+ if(paused||dead)return;
+ if(skillCd>0)return say('Compétence encore en recharge.');
+ playActionSfx('skill');
+ const radius=commanderClass==='venator'?250:190;
+ const skillColor=commanderClass==='medicus'?'#8fe0a0':commanderClass==='venator'?'#b98cff':'#f1ce70';
+ combatFx.push({type:'ring',x:hero.x,y:hero.y,radius:36,life:34,max:34,color:skillColor});
+ combatFx.push({type:'ring',x:hero.x,y:hero.y,radius:72,life:42,max:42,color:'#fff0c2'});
+ for(let i=0;i<30;i++){const a=Math.PI*2*i/30,v=rand(2.2,5.2);particles.push({x:hero.x,y:hero.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(20,36),size:rand(3,6),color:skillColor})}
+ if(commanderClass==='centurion'){
+  enemies.forEach(e=>{let d=Math.hypot(e.x-hero.x,e.y-hero.y);if(d<radius){e.hp-=commanderClass==='centurion'?95:70;let a=Math.atan2(e.y-hero.y,e.x-hero.x);e.x=clamp(e.x+Math.cos(a)*75,20,W-20);e.y=clamp(e.y+Math.sin(a)*75,20,H-20)}});
+  hero.hp=Math.min(hero.maxHp,hero.hp+12);say('CRI DE GUERRE : les ennemis sont repoussés !');
+ }else if(commanderClass==='venator'){
+  enemies.forEach(e=>{if(Math.hypot(e.x-hero.x,e.y-hero.y)<radius){e.hp-=e.boss?150:125;for(let i=0;i<5;i++)particles.push({x:e.x,y:e.y,vx:rand(-3,3),vy:rand(-3,3),life:18,size:4,color:'#e6c16d'})}});
+  say('TIR DE BARRAGE : les cibles proches sont frappées !');
+ }else{
+  hero.hp=Math.min(hero.maxHp,hero.hp+65);units.forEach(u=>{u.hp=Math.min(u.maxHp,u.hp+45)});combatFx.push({type:'ring',x:hero.x,y:hero.y,radius:125,life:55,max:55,color:'#8fe0a0'});say('RALLIEMENT : la légion reprend des forces !');
+ }
+ skillCd=commanderClass==='medicus'?780:900;ui();save();
+}
+function damageEnemy(e,n){if(e.hp<=0)return;playSfx(e.boss?'heavy':'hit');e.hp-=n*(1+campBuildings.forge*.05+campSkills.war*.08);e.hit=8;screenShake=Math.max(screenShake,e.boss?3.2:1.35);combatFx.push({type:'ring',x:e.x,y:e.y,radius:13,life:10,max:10,color:e.boss?'#f3c66c':'#f0d18a'},{type:'number',x:e.x,y:e.y-18,text:String(Math.round(n)),life:24,max:24,color:'#fff0c2'});
+ for(let i=0;i<7;i++)particles.push({x:e.x,y:e.y,vx:rand(-3.2,3.2),vy:rand(-3.2,3.2),life:rand(10,22),size:rand(2,5),color:i%2?'#f0d18a':'#d96a4d'});if(e.hp<=0){for(let i=0;i<(e.boss?34:14);i++){let a=Math.random()*Math.PI*2,v=rand(1.2,e.boss?5:3.6);particles.push({x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(18,34),size:rand(3,e.boss?8:5),color:e.boss?'#e7b85c':e.elite?'#b57be8':'#c96a4d'})}combatFx.push({type:'ring',x:e.x,y:e.y,radius:e.boss?34:18,life:20,max:20,color:e.boss?'#f3bd55':'#e9c47d'});gold+=Math.round((e.boss?145:e.elite?34:8)*(1+mapIndex*.08+upgrades.economy*.18+campBuildings.treasury*.06+campSkills.economy*.08));xp+=e.boss?110:e.elite?24:10;kills++;waveKills++;if(e.elite)eliteKills++;if(Math.random()<(e.boss?.90:e.elite?.60:.32))pickups.push({x:e.x+rand(-10,10),y:e.y+rand(-10,10),type:Math.random()<.78?'coin':'heal'});if(xp>=level*40){xp-=level*40;level++;hero.maxHp+=5;hero.hp=Math.min(hero.maxHp,hero.hp+12);say('Niveau supérieur ! Choisis une carte.');chooseReward()}if(e.boss){campGold+=gold+campBuildings.treasury*15;gold=0;stones=0;hero.hp=Math.min(hero.maxHp,hero.hp+35+campBuildings.infirmary*8);skillPoints++;pickups=[];inCamp=true;paused=true;waveKills=0;waveSpawned=0;bossSpawned=false;enemies=[];projectiles=[];say('BOSS VAINCU ! Retour au camp : améliore ta légion avant de repartir.');showCamp();save()}else if(e.elite)say('Élite éliminée : belle prise !')}}
+function spawnEnemy(){
+ if(waveSpawned>=waveTarget())return;
+ let a=rand(0,Math.PI*2),dist=rand(300,360),boss=wave%5===0&&!bossSpawned&&waveSpawned===waveTarget()-1;
+ let roll=Math.random();
+ // Des unités spécialisées garanties à intervalles réguliers, pas une seule apparition au début de la vague.
+ // L'intervalle se resserre progressivement : les vagues avancées contiennent plus de médecins et d'assassins.
+ let medicEvery=Math.max(6,10-Math.floor((wave-3)/3));
+ let assassinEvery=Math.max(5,10-Math.floor((wave-4)/3));
+ let forcedMedic=!boss&&wave>=3&&waveSpawned>=2&&(waveSpawned-2)%medicEvery===0;
+ let forcedAssassin=!boss&&wave>=4&&waveSpawned>=5&&(waveSpawned-5)%assassinEvery===0;
+ let special=forcedMedic||forcedAssassin;
+ let elite=!boss&&!special&&wave>=2&&roll<Math.min(.55,.20+wave*.022);
+ let type=boss?'boss':forcedMedic?'medic':forcedAssassin?'assassin':elite?(roll<.12?'brute':roll<.22?'raider':roll<.32?'lancer':roll<.39?'assassin':'shield'):
+  wave>=4&&roll<.13?'assassin':wave>=3&&roll<.16?'medic':roll<.28?'archer':roll<.43?'lancer':'infantry';
+ let danger=(1+mapIndex*.06)*(1+Math.min(wave,25)*.018);let base=boss?(980+wave*185)*danger:elite?(155+wave*34)*danger:(68+wave*22)*danger;
+ let e={x:clamp(hero.x+Math.cos(a)*dist,24,W-24),y:clamp(hero.y+Math.sin(a)*dist,24,H-24),
+ hp:base,max:base,cd:0,boss,elite,type,hit:0,pattern:0,phase:'approach',
+ speed:boss?.90+mapIndex*.01:elite?1.17+wave*.024+mapIndex*.01:type==='assassin'?1.62+wave*.035+mapIndex*.01:type==='lancer'?1.32+wave*.035+mapIndex*.01:type==='archer'?.82+wave*.02+mapIndex*.01:type==='medic'?.78+wave*.018+mapIndex*.01:.96+wave*.032+mapIndex*.01,
+ damage:boss?(23+wave*1.2)*(1+mapIndex*.04):elite?(14+wave*.85)*(1+mapIndex*.04):(9+wave*.75)*(1+mapIndex*.04),
+ healCd:rand(65,105),specialCd:rand(80,125)};
+ if(boss){playSfx('boss');bossSpawned=true;say('BOSS : un champion ennemi entre sur le champ de bataille !')}
+ else if(elite)say('ÉLITE ENNEMIE : attention, unité renforcée !');
+ enemies.push(e);waveSpawned++;
+}
+function formationSpot(i){let n=units.length,ang=i/Math.max(1,n)*Math.PI*2;
+ if(formation===0)return{x:hero.x+Math.cos(ang)*55,y:hero.y+Math.sin(ang)*55};
+ if(formation===1){let col=i%5,row=Math.floor(i/5);return{x:hero.x+(col-2)*32,y:hero.y+65+row*28}}
+ if(formation===2){let col=Math.floor(i/3),row=i%3;return{x:hero.x+(row-1)*32,y:hero.y+55+col*28}}
+ let side=Math.ceil(Math.sqrt(n)),sx=(i%side)-(side-1)/2,sy=Math.floor(i/side)-(side-1)/2;
+ return{x:hero.x+sx*38,y:hero.y+sy*38+52}
+}
+function update(dt){if(inCamp)return;frame+=dt;screenShake=Math.max(0,screenShake-dt*.22);if(skillCd>0)skillCd=Math.max(0,skillCd-dt);hero.anim+=dt;hero.swing=Math.max(0,(hero.swing||0)-dt);hero.hit=Math.max(0,hero.hit-dt);if(hero.cd>0)hero.cd-=dt;let mag=Math.hypot(joy.x,joy.y)||1;hero.x=clamp(hero.x+joy.x/mag*3.1*dt,35,W-35);hero.y=clamp(hero.y+joy.y/mag*3.1*dt,45,H-35);
+ // Capture when the commander reaches an outpost and nearby enemies are cleared.
+ outposts.forEach(o=>{
+  const near=Math.hypot(hero.x-o.x,hero.y-o.y)<105;
+  const contested=enemies.some(e=>Math.hypot(e.x-o.x,e.y-o.y)<125);
+  if(o.owner!=='player'&&near&&!contested){
+   o.progress=Math.min(100,o.progress+0.42*dt);
+   if(o.progress>=100){o.owner='player';gold+=35;say(`${o.name} conquis ! +35 pièces. Revenus réguliers débloqués.`);save()}
+  }else if(o.owner!=='player'&&contested&&near){o.progress=Math.max(0,o.progress-.2*dt)}
+ });
+ // The commander can dismantle hostile camps by staying close and attacking.
+ camps.forEach(c=>{if(c.hp<=0)return;if(Math.hypot(hero.x-c.x,hero.y-c.y)<92){c.hp=Math.max(0,c.hp-.72*dt);if(c.hp===0){gold+=c.reward;xp+=35;kills++;say(`${c.name} détruit ! +${c.reward} pièces et 35 XP. La zone est sécurisée.`);for(let k=0;k<22;k++)particles.push({x:c.x,y:c.y,vx:rand(-3,3),vy:rand(-3,3),life:24,size:4,color:'#d5a65b'});ui();save()}}});
+ incomeClock+=dt;
+ if(incomeClock>600){incomeClock=0;let held=outposts.filter(o=>o.owner==='player').length;if(held){gold+=held*5;say(`Les territoires rapportent ${held*5} pièces.`);ui();save()}}
+ spawnTimer-=dt;if(spawnTimer<=0&&waveSpawned<waveTarget()){spawnEnemy();spawnTimer=Math.max(9,43-wave*1.65)}
+ if(waveKills>=waveTarget()&&waveSpawned>=waveTarget()&&enemies.length===0){
+ if(wave%5===0&&!inCamp){
+  campGold+=gold+campBuildings.treasury*15;gold=0;stones=0;hero.hp=Math.min(hero.maxHp,hero.hp+35+campBuildings.infirmary*8);
+  skillPoints++;pickups=[];inCamp=true;paused=true;waveKills=0;waveSpawned=0;bossSpawned=false;
+  say('BOSS VAINCU ! Retour au camp : améliore ta légion avant de repartir.');showCamp();save();return;
+ }
+ wave++;waveKills=0;waveSpawned=0;bossSpawned=false;pickups=[];gold=0;say(`VAGUE ${wave} : pression ennemie renforcée ! Les pièces de bataille repartent à zéro.`);spawnTimer=Math.max(18,34-wave*.7);if(wave%2===0&&eventWave!==wave){eventWave=wave;showRandomEvent();return;}
+ if(wave%3===0){gold+=20;hero.hp=Math.min(hero.maxHp,hero.hp+20);say(`HALTE DE CAMP : +35 pièces et 20 PV. Prochaine vague plus dangereuse.`)}
+ }
+ units.forEach((u,i)=>{u.anim+=dt;u.swing=Math.max(0,(u.swing||0)-dt);u.hit=Math.max(0,u.hit-dt);let target=nearest(u.x,u.y,u.type==='archer'?210:150),spot=formationSpot(i);if(u.type==='medic'){let wounded=units.filter(v=>v!==u&&v.hp<v.maxHp-1).sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp))[0];if(wounded){let wd=Math.hypot(wounded.x-u.x,wounded.y-u.y);if(wd>95){u.moving=true;u.attacking=false;moveToward(u,wounded,2.0,dt)}else{u.moving=false;u.attacking=false;u.cd-=dt;if(u.cd<=0){wounded.hp=Math.min(wounded.maxHp,wounded.hp+12+campBuildings.infirmary*3);playSfx('heal');u.cd=95;combatFx.push({type:'ring',x:wounded.x,y:wounded.y,radius:20,life:18,max:18,color:'#8bd18a'})}}return;}if(target){let md=Math.hypot(target.x-u.x,target.y-u.y);if(md>25){u.moving=true;u.attacking=false;moveToward(u,target,2.35*(1+(campSkills.tactics||0)*.05),dt)}else{u.moving=false;u.attacking=true;u.cd-=dt;if(u.cd<=0){u.swing=10;combatFx.push({type:'slash',x:target.x,y:target.y,angle:Math.atan2(target.y-u.y,target.x-u.x),life:9,max:9,color:'#8fe0a0'});damageEnemy(target,11+upgrades.attack*3);u.cd=48}}}else{u.moving=Math.hypot(spot.x-u.x,spot.y-u.y)>8;u.attacking=false;moveToward(u,spot,1.8,dt)}return;}if(target){let d=Math.hypot(target.x-u.x,target.y-u.y),range=u.type==='archer'?135:u.type==='cavalry'?25:u.type==='lancer'?32:23;if(d>range){u.moving=true;u.attacking=false;moveToward(u,target,(u.type==='cavalry'?3.4:u.type==='archer'?2.2:2.5)*(1+(campSkills.tactics||0)*.05),dt)}else{u.moving=false;u.attacking=true;u.cd-=dt;if(u.cd<=0){
+ if(u.type==='archer'){projectiles.push({x:u.x+8,y:u.y-3,vx:(target.x-u.x)/(d||1)*6,vy:(target.y-u.y)/(d||1)*6,target,damage:13+upgrades.attack*4,life:55})}
+ else{u.swing=10;combatFx.push({type:'slash',x:target.x,y:target.y,angle:Math.atan2(target.y-u.y,target.x-u.x),life:9,max:9,color:u.type==='cavalry'?'#f2d18a':'#dce4e4'});damageEnemy(target,(u.type==='cavalry'?22:16)+upgrades.attack*4)}
+ u.cd=u.type==='archer'?48:u.type==='cavalry'?28:36}}}else{u.moving=Math.hypot(spot.x-u.x,spot.y-u.y)>8;u.attacking=false;moveToward(u,spot,u.type==='cavalry'?3.0:2.5,dt)}});
+ enemies.forEach(e=>{e.hit=Math.max(0,e.hit-dt);let targetActor=hero;let d=Math.hypot(hero.x-e.x,hero.y-e.y);for(const soldier of units){if(soldier.hp<=0)continue;const sd=Math.hypot(soldier.x-e.x,soldier.y-e.y);if(sd<d){d=sd;targetActor=soldier}}if(e.boss){
+   e.special=(e.special||0)+dt;
+   if(!e.phase)e.phase='approach';
+   if(e.hp<e.max*.5&&!e.enraged){e.enraged=true;e.speed*=1.22;e.damage*=1.18;say('BOSS ENRAGÉ : seconde phase ! Ses attaques accélèrent.')}
+   if(e.phase==='approach'&&e.special>(e.enraged?112:150)){e.phase=e.pattern%2===0?'slam':'charge';e.telegraph=e.enraged?34:42;e.special=0;e.targetX=targetActor.x;e.targetY=targetActor.y;say(e.phase==='slam'?'BOSS : FRAPPE AU SOL ! Éloigne-toi de la zone !':'BOSS : CHARGE ! Esquive sur le côté !')}
+   if(e.telegraph>0){e.telegraph-=dt;if(e.telegraph<=0){e.phase=e.phase==='slam'?'impact':'dash';e.phaseTimer=e.phase==='slam'?12:30}}
+   else if(e.phase==='dash'){moveToward(e,{x:e.targetX,y:e.targetY},4.9,dt);e.phaseTimer-=dt;if(e.phaseTimer<=0){e.phase='approach';e.special=0;e.pattern=(e.pattern||0)+1}}
+   else if(e.phase==='impact'){e.phaseTimer-=dt;if(e.phaseTimer<=0){let impactTarget=hero;let impactDist=Math.hypot(hero.x-e.targetX,hero.y-e.targetY);for(const soldier of units){if(soldier.hp<=0)continue;const sd=Math.hypot(soldier.x-e.targetX,soldier.y-e.targetY);if(sd<impactDist){impactDist=sd;impactTarget=soldier}}let hit=impactDist<115;if(hit){const dmg=Math.max(18,28+wave*.5);impactTarget.hp-=dmg;impactTarget.hit=14;screenShake=6;combatFx.push({type:'ring',x:impactTarget.x,y:impactTarget.y,radius:36,life:16,max:16,color:'#f3a34c'});say(impactTarget===hero?'IMPACT DU BOSS : le commandant est touché !':'IMPACT DU BOSS : un soldat est touché !')}else say('FRAPPE ÉVITÉE !');for(let k=0;k<18;k++){let a=k*Math.PI/9;particles.push({x:e.targetX,y:e.targetY,vx:Math.cos(a)*3,vy:Math.sin(a)*3,life:24,size:4,color:'#e9a34b'})}e.phase='approach';e.special=0;e.pattern=(e.pattern||0)+1}}
+   else if(d>22)moveToward(e,hero,e.speed,dt);
+  }else if(e.type==='medic'){
+   e.healCd-=dt;
+   let ally=enemies.filter(a=>a!==e&&a.hp>0&&a.hp<a.max-1&&Math.hypot(a.x-e.x,a.y-e.y)<145).sort((a,b)=>(a.hp/a.max)-(b.hp/b.max))[0];
+   if(ally){
+    if(e.healCd<=0){let amount=Math.min(ally.max-ally.hp,ally.max*.13);ally.hp+=amount;e.healCd=115;combatFx.push({type:'ring',x:ally.x,y:ally.y,radius:30,life:18,max:18,color:'#79d69a'});for(let k=0;k<8;k++)particles.push({x:ally.x,y:ally.y,vx:rand(-2,2),vy:rand(-2,2),life:20,size:3,color:'#8ee6a5'})}
+    if(d<72)moveToward(e,{x:e.x-(targetActor.x-e.x),y:e.y-(targetActor.y-e.y)},e.speed*.8,dt);else moveToward(e,{x:ally.x-45,y:ally.y-45},e.speed*.65,dt);
+   }else if(d>22)moveToward(e,targetActor,e.speed,dt);
+  }else if(e.type==='assassin'){
+   e.specialCd-=dt;
+   if(e.specialCd<=0&&d<245){e.specialCd=145;e.dashTarget={x:hero.x,y:hero.y};e.dashTime=13;say('ASSASSIN : ruée sur le commandant !')}
+   if(e.dashTime>0){e.dashTime-=dt;moveToward(e,e.dashTarget,3.8,dt)}else if(d>22)moveToward(e,targetActor,e.speed,dt);
+  }else if(d>22)moveToward(e,targetActor,e.speed,dt);if(d<=22){e.cd-=dt;if(e.cd<=0){let dmg=e.damage*(1-upgrades.armor*.055);targetActor.hp-=Math.max(1,dmg);targetActor.hit=10;screenShake=Math.max(screenShake,e.boss?5.2:e.type==='assassin'?3.2:2.1);combatFx.push({type:'slash',x:targetActor.x,y:targetActor.y,angle:Math.atan2(targetActor.y-e.y,targetActor.x-e.x),life:8,max:8,color:e.type==='assassin'?'#c5a0f0':'#e36a56'});for(let k=0;k<5;k++)particles.push({x:targetActor.x,y:targetActor.y,vx:rand(-2.4,2.4),vy:rand(-2.4,2.4),life:rand(8,16),size:rand(2,4),color:'#e7a36f'});e.cd=e.boss?34:e.elite?38:e.type==='assassin'?31:e.type==='medic'?58:44}}});
+ units=units.filter(u=>u.hp>0);
+ // Commandant also strikes nearby enemies
+ let target=nearest(hero.x,hero.y,35);if(target){hero.cd-=dt;if(hero.cd<=0){hero.swing=11;combatFx.push({type:'slash',x:target.x,y:target.y,angle:Math.atan2(target.y-hero.y,target.x-hero.x),life:10,max:10,color:'#f4d17e'});damageEnemy(target,18+upgrades.attack*5+gearStats().damage);hero.cd=35}}
+ // Advance arrows and create impact sparks
+ projectiles=projectiles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.target&&p.target.hp>0&&Math.hypot(p.x-p.target.x,p.y-p.target.y)<13){damageEnemy(p.target,p.damage);return false}return p.life>0});
+ particles=particles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;return p.life>0});
+ combatFx=combatFx.filter(f=>{f.life-=dt;return f.life>0});
+ enemies=enemies.filter(e=>e.hp>0);
+ // Recovery: if a spawned enemy vanished without being counted as defeated,
+ // release its slot and spawn the missing unit again instead of stalling the wave.
+ if(enemies.length===0 && waveSpawned>waveKills && waveKills<waveTarget()){
+  waveSpawned=waveKills;
+  spawnTimer=Math.min(spawnTimer,12);
+ }
+ pickups=pickups.filter(p=>{if(Math.hypot(p.x-hero.x,p.y-hero.y)<28){if(p.type==='coin')gold+=10;else if(p.type==='stone')stones+=(p.amount||1);else hero.hp=Math.min(hero.maxHp,hero.hp+28);ui();save();return false}return true});
+ if(hero.hit>0){ctx.fillStyle='rgba(150,35,25,.07)';ctx.fillRect(0,0,W,H)}
+ if(hero.hp<=0){hero.hp=0;dead=true;$('result').textContent=`Vague atteinte : ${wave} · Ennemis vaincus : ${kills} · Élites : ${eliteKills}`;$('gameover').style.display='flex';say('RUN TERMINÉE : la prochaine tentative sera différente.')}
+ if(frame-lastSave>180){save();lastSave=frame}
+ ui();
+}
+let last=0;function loop(t){requestAnimationFrame(loop);let dt=Math.min((t-last)/16.67||1,2);last=t;if(!paused&&!dead)update(dt);draw()}requestAnimationFrame(loop);
+function buy(type){let c=costs()[type];if(gold<c){say('Pas assez de pièces.');return}gold-=c;upgrades[type]++;if(type==='armor'){hero.maxHp+=15;hero.hp=Math.min(hero.maxHp,hero.hp+15)}if(type==='capacity')say('Capacité de la légion augmentée !');else say('Amélioration achetée !');ui();save()}
+const GEAR=[
+{id:'iron_blade',name:'Glaive du légionnaire',slot:'weapon',icon:'⚔️',rarity:'Commun',price:90,damage:5,desc:'+5 dégâts'},
+{id:'raider_axe',name:'Hache du pillard',slot:'weapon',icon:'🪓',rarity:'Rare',price:190,damage:10,desc:'+10 dégâts'},
+{id:'imperial_sword',name:'Lame impériale',slot:'weapon',icon:'🗡️',rarity:'Épique',price:420,damage:18,desc:'+18 dégâts'},
+{id:'iron_mail',name:'Cotte de mailles',slot:'armor',icon:'🛡️',rarity:'Commun',price:100,hp:20,desc:'+20 PV max'},
+{id:'royal_plate',name:'Armure royale',slot:'armor',icon:'🛡️',rarity:'Épique',price:390,hp:55,desc:'+55 PV max'},
+{id:'bronze_helm',name:'Casque de bronze',slot:'helmet',icon:'⛑️',rarity:'Rare',price:160,hp:25,desc:'+25 PV max'},
+{id:'war_charm',name:'Talisman de guerre',slot:'charm',icon:'🔮',rarity:'Légendaire',price:650,damage:12,hp:30,desc:'+12 dégâts · +30 PV max'},
+{id:'potion',name:'Potion de soin',slot:'consumable',icon:'🧪',rarity:'Commun',price:45,heal:55,desc:'Rend 55 PV'},
+{id:'field_rations',name:'Rations du légionnaire',slot:'consumable',icon:'🥖',rarity:'Commun',price:32,heal:32,desc:'Rend 32 PV'},
+{id:'battle_tonic',name:'Tonique de bataille',slot:'consumable',icon:'🧴',rarity:'Rare',price:95,heal:95,desc:'Rend 95 PV'},
+{id:'plains_spear',name:'Lance du guetteur',slot:'weapon',icon:'🔱',rarity:'Rare',price:205,damage:11,desc:'+11 dégâts · Arme des plaines',biome:0},
+{id:'forest_bow',name:'Arc des sylves',slot:'weapon',icon:'🏹',rarity:'Épique',price:365,damage:16,desc:'+16 dégâts · Arme de la forêt',biome:1},
+{id:'moss_armor',name:'Cuirasse de ronce',slot:'armor',icon:'🌿',rarity:'Rare',price:245,hp:38,desc:'+38 PV max · Armure forestière',biome:1},
+{id:'ruin_gladius',name:'Glaive des centurions',slot:'weapon',icon:'🗡️',rarity:'Épique',price:440,damage:20,desc:'+20 dégâts · Relique impériale',biome:2},
+{id:'marble_helm',name:' heaume de marbre',slot:'helmet',icon:'🏛️',rarity:'Rare',price:225,hp:34,desc:'+34 PV max · Heaume des ruines',biome:2},
+{id:'ember_blade',name:'Lame braise-sang',slot:'weapon',icon:'🔥',rarity:'Légendaire',price:720,damage:27,desc:'+27 dégâts · Forgée dans la lave',biome:3},
+{id:'obsidian_plate',name:'Plaque d’obsidienne',slot:'armor',icon:'🛡️',rarity:'Épique',price:520,hp:72,desc:'+72 PV max · Armure volcanique',biome:3},
+{id:'frost_amulet',name:'Amulette du givre',slot:'charm',icon:'❄️',rarity:'Épique',price:485,damage:13,hp:42,desc:'+13 dégâts · +42 PV max',biome:4},
+{id:'icebreaker',name:'Brise-glace',slot:'weapon',icon:'❄️',rarity:'Légendaire',price:760,damage:29,desc:'+29 dégâts · Arme du Nord',biome:4},
+{id:'northern_mail',name:'Haubert des confins',slot:'armor',icon:'🧊',rarity:'Rare',price:295,hp:48,desc:'+48 PV max · Armure du Nord',biome:4}
+];
+function shopStock(){
+ const region=mapIndex%5;
+ const regional=GEAR.filter(g=>g.biome===region);
+ const universal=GEAR.filter(g=>g.biome===undefined);
+ // A small rotating selection keeps each visit distinct without hiding core supplies.
+ const rotation=(wave+region*3)%universal.length;
+ const rotating=Array.from({length:Math.min(5,universal.length)},(_,i)=>universal[(rotation+i*2)%universal.length]);
+ return [...universal.filter(g=>g.slot==='consumable'),...rotating.filter(g=>g.slot!=='consumable'),...regional];
+}
+function gearStats(){let damage=0,hp=0;Object.values(equipped).forEach(id=>{let g=GEAR.find(x=>x.id===id);if(g){damage+=g.damage||0;hp+=g.hp||0}});return{damage,hp}}
+function shopWallet(){return inCamp?'campGold':'gold'}
+function walletAmount(){return inCamp?campGold:gold}
+function setWalletAmount(v){if(inCamp)campGold=v;else gold=v}
+function gearOwned(id){return inventory.includes(id)||Object.values(equipped).includes(id)}
+function openGear(mode,notice=''){
+ paused=true;$('gearModal').style.display='flex';$('gearTitle').textContent=mode==='shop'?'⚒ BOUTIQUE DU CAMP':'🎒 INVENTAIRE DU COMMANDANT';
+ $('gearGold').textContent=inCamp?`Pièces du camp : ${campGold}`:`Pièces de bataille : ${gold} · Pièces du camp : ${campGold}`;
+ const n=$('gearNotice');if(notice){n.textContent='✓ '+notice;n.style.display='block'}else{n.style.display='none'}
+ let html='';
+ if(mode==='shop'){
+  html+=`<p style="font-size:11px;color:#d0c19a">${inCamp?'Achats payés avec les pièces permanentes du camp.':'Marchand de campagne : achats payés avec les pièces de bataille, réinitialisées à la prochaine région.'}</p>`;
+  shopStock().forEach(g=>{
+   const owned=g.slot!=='consumable'&&gearOwned(g.id),qty=inventory.filter(x=>x===g.id).length;
+   html+=`<div class="gearRow"><div style="font-size:25px">${g.icon}</div><div class="gearInfo"><b>${g.name}</b> <span class="rarity">${g.rarity}</span>${g.biome!==undefined?'<span class="shopTag">EXCLUSIF RÉGION</span>':''}<small>${g.desc} · ${g.price} pièces${g.slot==='consumable'&&qty?` · En inventaire : ${qty}`:''}</small></div><button data-buygear="${g.id}" ${owned?'disabled':''}>${owned?'Possédé ✓':'Acheter'}</button></div>`
+  })
+ }else{
+  const equippedItems=Object.entries(equipped).filter(([slot,id])=>!!id);
+  html+='<h3 style="color:#e5c27c;margin:12px 0 5px">ÉQUIPEMENT PORTÉ</h3>';
+  if(!equippedItems.length)html+='<p>Aucun équipement porté.</p>';
+  equippedItems.forEach(([slot,id])=>{let g=GEAR.find(x=>x.id===id);if(g)html+=`<div class="gearRow"><div style="font-size:25px">${g.icon}</div><div class="gearInfo"><b>${g.name}</b> <span class="rarity">${g.rarity}</span><small>${g.desc} · ${slot==='weapon'?'Arme':slot==='armor'?'Armure':slot==='helmet'?'Casque':'Talisman'}</small></div><button data-unequip="${slot}">Déséquiper</button></div>`});
+  html+='<h3 style="color:#e5c27c;margin:14px 0 5px">SAC À DOS</h3>';
+  if(!inventory.length)html+='<p>Aucun objet dans le sac. Les équipements portés sont affichés ci-dessus.</p>';
+  inventory.forEach((id,i)=>{let g=GEAR.find(x=>x.id===id);if(g)html+=`<div class="gearRow"><div style="font-size:25px">${g.icon}</div><div class="gearInfo"><b>${g.name}</b> <span class="rarity">${g.rarity}</span><small>${g.desc}</small></div><button data-equip="${i}">${g.slot==='consumable'?'Utiliser':'Équiper'}</button></div>`})
+ }
+ $('gearContent').innerHTML=html;
+ $('gearContent').querySelectorAll('[data-buygear]').forEach(b=>b.onclick=()=>buyGear(b.dataset.buygear));
+ $('gearContent').querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipGear(Number(b.dataset.equip)));
+ $('gearContent').querySelectorAll('[data-unequip]').forEach(b=>b.onclick=()=>unequipGear(b.dataset.unequip));
+}
+function buyGear(id){
+ let g=GEAR.find(x=>x.id===id);if(!g)return;
+ if(g.slot!=='consumable'&&gearOwned(id)){openGear('shop','Cet objet est déjà possédé.');return}
+ const balance=walletAmount();if(balance<g.price){openGear('shop','Fonds insuffisants : il manque des pièces.');say('Pas assez de pièces pour cet achat.');return}
+ setWalletAmount(balance-g.price);inventory.push(id);playActionSfx('buy');
+ const msg=`Achat effectué : ${g.name} ajouté à l’inventaire. −${g.price} pièces.`;
+ say(msg);ui();save();openGear('shop',msg);
+}
+function unequipGear(slot){
+ const id=equipped[slot];if(!id)return;
+ const g=GEAR.find(x=>x.id===id);equipped[slot]=null;inventory.push(id);
+ const stats=gearStats();hero.maxHp=120+stats.hp+upgrades.armor*15;hero.hp=Math.min(hero.hp,hero.maxHp);
+ say((g?g.name:'Équipement')+' déséquipé et replacé dans le sac.');ui();save();openGear('inventory','Équipement retiré : '+(g?g.name:'objet')+' est dans le sac.');
+}
+function equipGear(i){
+ let id=inventory[i],g=GEAR.find(x=>x.id===id);if(!g)return;
+ if(g.slot==='consumable'){hero.hp=Math.min(hero.maxHp+gearStats().hp,hero.hp+g.heal);inventory.splice(i,1);say(`${g.name} utilisé : effet appliqué.`)}
+ else{let old=equipped[g.slot];equipped[g.slot]=id;inventory.splice(i,1);if(old)inventory.push(old);hero.maxHp=120+gearStats().hp+upgrades.armor*15;hero.hp=Math.min(hero.maxHp,hero.hp);say(`${g.name} équipé ! Bonus appliqué.`)}
+ ui();save();openGear('inventory','Objet utilisé ou équipé : effet appliqué.');
+}
+$('inventoryBtn').onclick=()=>openGear('inventory');$('shopBtn').onclick=()=>openGear('shop');$('gearClose').onclick=()=>{$('gearModal').style.display='none';paused=inCamp};
+$('activeSkill').onclick=useSkill;
+$('recruit').onclick=()=>{let cost=recruitCost('infantry');if(gold<cost)return say('Pas assez de pièces.');if(units.length>=12+upgrades.capacity*4+campBuildings.barracks*2)return say('Effectif maximal atteint. Améliore le camp.');gold-=cost;units.push(makeUnit('infantry',hero.x+rand(-25,25),hero.y+rand(-25,25)));playActionSfx('recruit');say('Un légionnaire rejoint les rangs.');ui();save()};
+$('archer').onclick=()=>{let cost=recruitCost('archer');if(gold<cost)return say('Pas assez de pièces.');if(units.length>=12+upgrades.capacity*4+campBuildings.barracks*2)return say('Effectif maximal atteint.');gold-=cost;units.push(makeUnit('archer',hero.x+rand(-25,25),hero.y+rand(-25,25)));playActionSfx('recruit');say('Un archer rejoint la légion.');ui();save()};
+$('cavalry').onclick=()=>{let cost=recruitCost('cavalry');if(gold<cost)return say('Pas assez de pièces.');if(units.length>=12+upgrades.capacity*4+campBuildings.barracks*2)return say('Effectif maximal atteint.');gold-=cost;units.push(makeUnit('cavalry',hero.x+rand(-25,25),hero.y+rand(-25,25)));playActionSfx('recruit');say('Un cavalier rejoint la légion.');ui();save()};
+$('lancer').onclick=()=>{let cost=recruitCost('lancer');if(gold<cost)return say('Pas assez de pièces.');if(units.length>=12+upgrades.capacity*4+campBuildings.barracks*2)return say('Effectif maximal atteint.');gold-=cost;units.push(makeUnit('lancer',hero.x+rand(-25,25),hero.y+rand(-25,25)));playActionSfx('recruit');say('Un lancier rejoint la légion.');ui();save()};
+$('medic').onclick=()=>{let cost=recruitCost('medic');if(gold<cost)return say('Pas assez de pièces.');if(units.length>=12+upgrades.capacity*4+campBuildings.barracks*2)return say('Effectif maximal atteint.');gold-=cost;units.push(makeUnit('medic',hero.x+rand(-25,25),hero.y+rand(-25,25)));playActionSfx('recruit');say('Un médecin rejoint la légion.');ui();save()};
+$('upAttack').onclick=()=>buy('attack');$('upArmor').onclick=()=>buy('armor');$('upEconomy').onclick=()=>buy('economy');$('upCapacity').onclick=()=>buy('capacity');
+$('formation').onclick=()=>{formation=(formation+1)%4;ui();say('Formation : '+['cercle','ligne','colonne','carré'][formation]+'. Bonus tactique actif.');save()};
+
+
+$('menu').onclick=()=>{paused=true;save();syncMenu();$('mainMenu').style.display='flex'};
+$('continue').onclick=()=>{localStorage.removeItem(SAVE);defaults();$('gameover').style.display='none'};
+const joyEl=$('joy'),knob=$('knob');let active=false;function setJoy(e){let r=joyEl.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=34,l=Math.hypot(x,y)||1;if(l>m){x=x/l*m;y=y/l*m}joy.x=x/m;joy.y=y/m;knob.style.left=(32+x)+'px';knob.style.top=(32+y)+'px'}
+const joyHome={right:'18px',bottom:'112px'};joyEl.onpointerdown=e=>{active=true;joyEl.style.right='auto';joyEl.style.bottom='auto';joyEl.style.left=(e.clientX-54)+'px';joyEl.style.top=(e.clientY-54)+'px';try{joyEl.setPointerCapture(e.pointerId)}catch(_){}setJoy(e)};joyEl.onpointermove=e=>{if(active)setJoy(e)};function release(){active=false;joy.x=joy.y=0;knob.style.left='32px';knob.style.top='32px';joyEl.style.left='auto';joyEl.style.top='auto';joyEl.style.right=joyHome.right;joyEl.style.bottom=joyHome.bottom}joyEl.onpointerup=release;joyEl.onpointercancel=release;
+let canvasDragged=false;
+let mapTap=null;
+canvas.addEventListener('pointerdown',e=>{if(e.target!==canvas)return;mapTap={id:e.pointerId,x:e.clientX,y:e.clientY};});
+function collectAtPointer(e){let r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)*VIEW_W/r.width-VIEW_W/2,sy=(e.clientY-r.top)*VIEW_H/r.height-VIEW_H/2;let det=.8272,dx=(.82*sx+.06*sy)/det,dy=(-.12*sx+sy)/det,x=camera.x+dx,y=camera.y+dy;let p=pickups.find(p=>Math.hypot(p.x-x,p.y-y)<25);if(p){if(p.type==='coin')gold+=10;else if(p.type==='stone')stones+=(p.amount||1);else hero.hp=Math.min(hero.maxHp,hero.hp+28);pickups=pickups.filter(q=>q!==p);ui();save()}}
+canvas.addEventListener('pointerup',e=>{if(!mapTap||mapTap.id!==e.pointerId)return;const moved=Math.hypot(e.clientX-mapTap.x,e.clientY-mapTap.y);if(moved<8)collectAtPointer(e);mapTap=null;});
+canvas.addEventListener('pointercancel',()=>{mapTap=null;});
+defaults();$('leaveCamp').onclick=leaveCamp;
+load();ui();if(inCamp){paused=true;showCamp()}
+function syncMenu(){const hasSave=!!localStorage.getItem(SAVE);$('resumeBtn').disabled=!hasSave;$('resumeBtn').textContent=hasSave?'▶ REPRENDRE':'▶ AUCUNE SAUVEGARDE';$('menuPauseStatus').style.display=(hasSave&&paused&&!inCamp)?'block':'none'}
+function enterGame(){ $('mainMenu').style.display='none';$('classChoice').style.display=classChosen?'none':'flex'; if(inCamp){paused=true;showCamp()} else {$('campOverlay').style.display='none';paused=false} }
+syncMenu();$('mainMenu').style.display='flex';
+$('newGameBtn').onclick=()=>{if(localStorage.getItem(SAVE)&&!confirm('Commencer une nouvelle partie ? La sauvegarde actuelle sera remplacée.'))return;localStorage.removeItem(SAVE);defaults();save();$('gameover').style.display='none';$('campOverlay').style.display='none';enterGame();};
+$('resumeBtn').onclick=()=>{if(!localStorage.getItem(SAVE))return;defaults();load();ui();enterGame();};
+$('optionsBtn').onclick=()=>{paused=true;syncMenu();$('optionsModal').style.display='flex';refreshAudioUI();audioReady()};$('codexBtn').onclick=()=>{paused=true;syncMenu();$('codexModal').style.display='flex'};
+$('optionsClose').onclick=()=>{$('optionsModal').style.display='none'};$('codexClose').onclick=()=>{$('codexModal').style.display='none'};
+$('musicToggle').onclick=()=>{audioSettings.music=!audioSettings.music;persistAudio();refreshAudioUI();if(audioSettings.music){const c=audioReady();if(c)c.resume().then(()=>startMusic()).catch(()=>{})}else stopMusic()};
+$('actionSfxToggle').onclick=()=>{audioSettings.actions=!audioSettings.actions;persistAudio();refreshAudioUI();if(audioSettings.actions)audioReady()};$('sfxToggle').onclick=()=>{audioSettings.sfx=!audioSettings.sfx;persistAudio();refreshAudioUI();if(audioSettings.sfx)audioReady()};$('volumeSlider').oninput=e=>{audioSettings.volume=Number(e.target.value)/100;persistAudio()};
+['newGameBtn','resumeBtn'].forEach(id=>$(id).addEventListener('click',()=>{const c=audioReady();if(c&&audioSettings.music){c.resume().then(()=>startMusic()).catch(()=>{})}}));refreshAudioUI();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});window.addEventListener('pagehide',save);
+})();
+</script></body></html>
