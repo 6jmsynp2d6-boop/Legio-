@@ -1,0 +1,12 @@
+LEGIO V03.17 — INTERFACE STABILISÉE
+
+Base reconstruite depuis V03.10, avec son interface de menu d'origine.
+- Menu en jeu : sauvegarde, pause et affichage du menu principal.
+- Reprendre : recharge la sauvegarde existante sans réinitialiser la campagne.
+- Options/Codex : ouverture dédiée ; fermeture = retour au menu principal.
+- Options audio conservées.
+- Bouton Pause supprimé ; bouton Menu conservé.
+- Sauvegarde étendue : positions du héros et des unités, ennemis et objets présents, état de vague.
+- Service worker versionné et suppression des anciens caches.
+
+Installation : remplacer les 6 fichiers à la racine du dépôt GitHub Pages.
