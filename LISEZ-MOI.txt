@@ -1,0 +1,10 @@
+LEGIO V03.5 — MÉDECINS POLYVALENTS
+
+Correctifs :
+- Les médecins alliés soignent en priorité les soldats blessés.
+- S'il n'y a personne à soigner, ils rejoignent le combat et attaquent les ennemis.
+- Les médecins ennemis soignent en priorité leurs alliés blessés.
+- S'il n'y a aucun allié blessé à portée, ils attaquent la cible la plus proche au lieu de fuir ou de rester à distance.
+- Les autres systèmes et la progression sont conservés.
+
+Installation : remplacer les 6 fichiers à la racine du dépôt GitHub Pages.
