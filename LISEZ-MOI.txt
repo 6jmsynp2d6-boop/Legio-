@@ -1,7 +1,0 @@
-LEGIO V01 — Prix de recrutement évolutifs
-
-Les prix des lanciers et médecins augmentent maintenant selon le nombre de soldats de ce type déjà recrutés :
-- Lancier : 55 pièces, puis +10 pièces par lancier déjà présent.
-- Médecin : 65 pièces, puis +10 pièces par médecin déjà présent.
-
-Le prix affiché et le montant réellement débité utilisent exactement le même calcul. Après chaque recrutement, l'interface est rafraîchie et le nouveau prix est affiché.
